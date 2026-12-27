@@ -1,0 +1,82 @@
+# Running on a server: schedule, email alerts, email approval
+
+Everything in this folder is for running the workflow on an always-on Linux server with no screen. You hear from
+it only by email, and you decide only by replying to email.
+
+| File | What it does |
+|---|---|
+| `run_job.sh` | Wraps every scheduled job: one copy at a time, a log per day, a time limit, and an email with the last 80 log lines if the job fails |
+| `approval.py` | Emails you when a finished Short is ready, and reads your reply (APPROVE / CHANGES / REJECT) |
+| `run_agent.sh` | Starts one unattended Claude Code run with `AGENT_BRIEF.md` |
+| `AGENT_BRIEF.md` | What the unattended run does, and the points where it must email you and stop |
+| `health_check.sh` | Daily: disk space, Claude sign-in still working, alerts that could not be sent |
+| `crontab.example`, `install_cron.sh` | The schedule, and the command that installs it |
+
+## What you get by email
+
+| Subject starts with | When | What to do |
+|---|---|---|
+| `[ALERT] <job> failed` | A scheduled job exited with an error or ran past its time limit | Read the log lines in the email |
+| `[ALERT] <project> is stuck at <step>` | A gate failed three times | Decide, or fix by hand |
+| `[APPROVE? 1A2B3C4D] short: <title>` | A file is ready for you | Reply; first word APPROVE, CHANGES or REJECT |
+| `[DECISION] ...` | A choice the rulebook gives to you (for example a sensitive topic) | Replies to this one are not read by the server yet: answer through Claude or on the server |
+| `Recorded: ...` | Your answer was understood | Nothing |
+| `Reminder: ...` | An approval has waited 24, 48 or 72 hours | Reply to it |
+
+Nothing is uploaded without an `approved` record for that exact file. If the file changes after you approve, you are asked again.
+
+## One-time setup
+
+1. **A mailbox for the server to send from and read.** A Gmail account with 2-Step Verification on, then an
+   app password (myaccount.google.com/apppasswords). Best is a separate mailbox for the channel, with your own
+   address as the receiver. Put these in `.env` on the server yourself, never in a chat:
+
+   ```
+   SMTP_USER=the-sending-mailbox@gmail.com
+   SMTP_APP_PASSWORD=xxxxxxxxxxxxxxxx
+   NOTIFY_TO=where-you-read-mail@example.com
+   APPROVERS=where-you-read-mail@example.com
+   ```
+
+   Test: `.venv/bin/python tools/notify.py --test`
+
+2. **Server clock:** `sudo timedatectl set-timezone <Your/Timezone> && sudo systemctl restart cron`
+
+3. **Optional, full-quality review links.** Without this you get a small preview attached (up to about 17 MB,
+   480p or 360p). With it, the email also carries a private link to the full file that works for 7 days.
+
+   ```bash
+   P=$(gcloud config get-value project)
+   SA=$(gcloud iam service-accounts list --filter="email~compute@developer" --format="value(email)")
+   gcloud storage buckets create gs://$P-review --location=us-central1 --uniform-bucket-level-access
+   gcloud storage buckets update gs://$P-review --lifecycle-file=<(echo '{"rule":[{"action":{"type":"Delete"},"condition":{"age":14}}]}')
+   gcloud storage buckets add-iam-policy-binding gs://$P-review --member=serviceAccount:$SA --role=roles/storage.objectAdmin
+   gcloud iam service-accounts add-iam-policy-binding $SA --member=serviceAccount:$SA --role=roles/iam.serviceAccountTokenCreator
+   ```
+
+   The server must have been created with `--scopes=cloud-platform`. Then in `.env`: `REVIEW_BUCKET=<P>-review` and
+   `REVIEW_SIGNER=<SA>`. This link step has not been tested on a real server yet.
+
+4. **Install the schedule:** `deploy/install_cron.sh` (remove with `--remove`).
+
+## Try it by hand
+
+```bash
+deploy/run_job.sh demo -- bash -c 'echo hello; exit 3'      # should email "[ALERT] demo failed"
+.venv/bin/python deploy/approval.py request projects/<slug> --kind short
+.venv/bin/python deploy/approval.py poll                    # after you reply
+.venv/bin/python deploy/approval.py status
+```
+
+## Limits to know
+
+- **Uploads through YouTube's API stay private** until Google has audited the API project. After APPROVE the run
+  uploads the file as private and emails you the Studio link; you press Publish there. The manual route always works.
+- **The YouTube sign-in** for the upload tool is made once on a computer with a browser and copied to `secrets/`
+  on the server. A Google OAuth app left in "Testing" needs a new sign-in about every 7 days.
+- **Unattended runs skip permission prompts** (`--dangerously-skip-permissions` in `run_agent.sh`), because nobody
+  is there to answer them. Use a server that holds nothing but this project.
+- **Email approval is as safe as your mailbox.** A reply counts only from an address in `APPROVERS`, with the
+  one-time code in the subject, and only when the mail provider's own check says the sender is real (DMARC, or
+  SPF and DKIM together). If your mail provider does not write that check into the message, set
+  `APPROVAL_REQUIRE_AUTH=0` in `.env`; the sender's address is then easier to fake, so use a mailbox nobody else knows.
