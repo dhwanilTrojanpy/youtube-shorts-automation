@@ -10,6 +10,9 @@ One-time setup (manual, about 10 minutes, free):
   3. Credentials -> Create OAuth client ID -> Desktop app -> Download JSON
   4. Save that file as  secrets/client_secret.json  in this folder (never paste it in chat)
 First run opens your browser once to sign in; the token is saved to secrets/token.json.
+On a server with no browser: from your own computer run
+  ssh -t -L 8765:localhost:8765 <server> 'cd <repo> && YT_AUTH_PORT=8765 .venv/bin/python tools/upload_youtube.py --auth-only'
+and open the address it prints in your own browser.
 
 Usage:
   .venv/bin/python tools/upload_youtube.py projects/<slug>/output/UPLOAD_LONG_<slug>.json
@@ -40,7 +43,9 @@ def service(channel=None):
         else:
             if not cs.exists():
                 sys.exit("Missing secrets/client_secret.json - see the setup steps at the top of this file.")
-            creds = InstalledAppFlow.from_client_secrets_file(str(cs), SCOPES).run_local_server(port=0)
+            import os
+            port = int(os.environ.get("YT_AUTH_PORT", "0"))     # on a server: a fixed port you forward with ssh -L, and no browser there
+            creds = InstalledAppFlow.from_client_secrets_file(str(cs), SCOPES).run_local_server(port=port, open_browser=not port)
         tok.write_text(creds.to_json()); import os; os.chmod(tok, 0o600)
     return build("youtube", "v3", credentials=creds)
 
