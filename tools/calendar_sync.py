@@ -15,6 +15,10 @@ Settings (in .env; the key file goes in secrets/, never in a chat or in git):
   CALENDAR_KEY_FILE=secrets/calendar_key.json          a service-account key; share the calendar with that account's
                                                        address, permission "Make changes to events"
   CALENDAR_QUIET_JOBS=approvals,remind,health,policy,kpis,calendar   jobs that appear only when they FAIL (they run often)
+  CALENDAR_SERVICE_ACCOUNT=name@project.iam.gserviceaccount.com
+        use this INSTEAD of a key file on a Google Cloud server (needed where key creation is switched off): give the
+        server's own service account the role "Service Account Token Creator" on this account, and enable the
+        "IAM Service Account Credentials API". No secret is stored anywhere.
 Use a calendar made for this, not your personal one: `plan` deletes and rewrites the future "planned" events it made.
 
 What you see
@@ -46,11 +50,18 @@ def env():
 
 def service():
     e = env(); cid = e.get("CALENDAR_ID"); key = ROOT / e.get("CALENDAR_KEY_FILE", "secrets/calendar_key.json")
-    if not cid or not key.exists():
+    acct = e.get("CALENDAR_SERVICE_ACCOUNT", "").strip(); scopes = ["https://www.googleapis.com/auth/calendar.events"]
+    if not cid or not (key.exists() or acct):
         return None, None
-    from google.oauth2 import service_account
     from googleapiclient.discovery import build
-    creds = service_account.Credentials.from_service_account_file(str(key), scopes=["https://www.googleapis.com/auth/calendar.events"])
+    if key.exists():
+        from google.oauth2 import service_account
+        creds = service_account.Credentials.from_service_account_file(str(key), scopes=scopes)
+    else:      # no key file: this machine's own Google Cloud identity acts as the service account for a few minutes at a time
+        import google.auth
+        from google.auth import impersonated_credentials
+        source, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/cloud-platform"])
+        creds = impersonated_credentials.Credentials(source_credentials=source, target_principal=acct, target_scopes=scopes, lifetime=600)
     return build("calendar", "v3", credentials=creds, cache_discovery=False).events(), cid
 
 
@@ -236,7 +247,7 @@ if __name__ == "__main__":
             cmd_event(a[1], a[2], opt("--when"), int(opt("--minutes", 30)), opt("--desc", ""), opt("--link", ""))
         elif a[0] == "test":
             if not service()[0]:
-                sys.exit("calendar not set up: put CALENDAR_ID in .env and the key file at secrets/calendar_key.json (or name it with CALENDAR_KEY_FILE)")
+                sys.exit("calendar not set up: put CALENDAR_ID in .env, and either the key file at secrets/calendar_key.json or CALENDAR_SERVICE_ACCOUNT in .env")
             cmd_event("info", "calendar test, safe to delete", minutes=15, desc="Written by tools/calendar_sync.py test")
         else:
             sys.exit(__doc__)

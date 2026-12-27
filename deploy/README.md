@@ -71,6 +71,10 @@ answer, so APPROVE is still given by email reply or in person.
 3. In the calendar's settings, "Share with specific people": add the service account's address with **Make changes to events**.
 4. Copy the key to the server as `secrets/calendar_key.json` (`chmod 600`), and put the calendar's ID (settings, "Integrate
    calendar") in `.env` as `CALENDAR_ID=`.
+   **No key file (Google Cloud servers, and the only way where key creation is switched off):** skip the download and
+   step 4's key. Enable the **IAM Service Account Credentials API**, open the service account's "Principals with
+   access" tab, and grant the server's own service account (`<number>-compute@developer.gserviceaccount.com`) the role
+   **Service Account Token Creator**. Then put `CALENDAR_SERVICE_ACCOUNT=<the service account's address>` in `.env`.
 5. Test: `.venv/bin/python tools/calendar_sync.py test`, then `.venv/bin/python tools/calendar_sync.py plan`.
 
 `.venv/bin/python tools/calendar_sync.py show` prints the planned runs without touching the calendar. Times come from
