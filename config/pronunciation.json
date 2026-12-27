@@ -1,0 +1,45 @@
+{
+ "_about": "How the narrator says names, terms, numbers and abbreviations. Rules: docs/rules/05_VOICE.md part 5.5. Add every new name before the voice is made. Never delete an entry; fix it.",
+ "_format": {
+  "term": "The text as it is written in the script. Matched as a whole word or phrase.",
+  "say": "The respelling handed to the voice in place of the term. Plain letters and hyphens. Capital letters mark the stressed syllable. Letters spoken one by one are separated by spaces.",
+  "hear": "Lower-case spellings the speech-to-text check may write when the term was said correctly. The check accepts any of them. The term itself, in lower case, is always accepted.",
+  "case": "true when the match must respect capital letters (for example 'US' the country, not 'us').",
+  "alt": "Optional. Other respellings to try, in order, when 'say' fails the check.",
+  "status": "'checked' once a person has heard it said correctly, 'unheard' until then.",
+  "note": "Optional. Who the person is, or where the pronunciation comes from."
+ },
+ "_order": "Longer terms are replaced first, so a full name is handled before the surname alone.",
+ "entries": [
+  {
+   "term": "Nvidia",
+   "say": "En-VID-ee-uh",
+   "hear": [
+    "envidia",
+    "in video",
+    "invidia",
+    "nvidia"
+   ],
+   "status": "unheard",
+   "note": "example entry: the company's own pronunciation"
+  },
+  {
+   "term": "C-SPAN",
+   "say": "C span",
+   "hear": [
+    "c-span",
+    "cspan",
+    "see span"
+   ],
+   "status": "unheard",
+   "note": "example entry: letters then a word"
+  }
+ ],
+ "traps": [
+  "his candor",
+  "is candor",
+  "was candor",
+  "its candor"
+ ],
+ "traps_note": "Word pairs that run together into another word when spoken ('his candor' was heard as 'scandal'). tools/script_delivery.py fails a script that uses one."
+}

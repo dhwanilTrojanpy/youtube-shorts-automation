@@ -1,0 +1,41 @@
+# private settings and sign-ins: never commit these
+.env
+secrets/
+*.pem
+client_secret*.json
+token*.json
+
+# environments, models, caches
+.venv*/
+models/
+.cache/
+cache/
+__pycache__/
+node_modules/
+.remotion/
+.DS_Store
+
+# your videos: research downloads, voice, renders and working files stay on your machine
+projects/*
+!projects/README.md
+research/
+data/
+output/
+assets/voices/
+assets/music/library/
+voice_reference/
+video_reference/
+trailer_reference/
+video_samples/
+dont_like_videos/
+inbox_videos/
+remotion/public/jobs/*
+!remotion/public/jobs/demo/
+
+# installed copies (the sources are skills/ and agents/)
+.claude/skills/
+.claude/agents/
+.agents/
+
+# server job logs and locks (deploy/)
+logs/
