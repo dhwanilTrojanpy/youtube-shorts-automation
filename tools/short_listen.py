@@ -39,7 +39,9 @@ def main():
     with tempfile.TemporaryDirectory() as td:
         wav = Path(td) / "a.wav"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(f), "-ac", "1", "-ar", "16000", str(wav)], check=True)
-        heard = [(norm(w.word), round(w.start, 2)) for s in WhisperModel("small.en", compute_type="int8").transcribe(str(wav), word_timestamps=True)[0] for w in s.words]
+        import soundfile as sf
+        audio = sf.read(str(wav), dtype="float32")[0]      # handed over as samples: a file path needs a matching PyAV version
+        heard = [(norm(w.word), round(w.start, 2)) for s in WhisperModel("small.en", compute_type="int8").transcribe(audio, word_timestamps=True)[0] for w in s.words]
     heard = [h for h in heard if h[0]]
     want = [norm(w) for w in words if norm(w)]
     sm = difflib.SequenceMatcher(a=want, b=[h[0] for h in heard], autojunk=False)

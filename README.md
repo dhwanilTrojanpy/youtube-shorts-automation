@@ -257,7 +257,7 @@ projects/         your Shorts (never committed)
 - **The research files are dated.** YouTube changes its feed and thresholds. `02_WHAT_WINS_NOW.md` is one scan from late 2026.
 - **The radar reads public pages** and stops at a bot check or a rate limit. It never gets around one, so a run can come back partial.
 - **`FoldCrate` and `FoldTorch` have no demo props** in this repo. Their headers describe the props; `FoldStrip` and `RoomWalk` have working demos.
-- **The demo was rendered on a Mac.** The voice models need a few GB of disk and are slow without a GPU.
+- **Speed without a graphics card.** On a 4-CPU Linux server with no GPU, the 20-second demo rendered in about 8 minutes and two voice lines took under 5 minutes including the first model download. Both environments need about 7 GB of disk.
 - **Uploads need your own Google sign-in** (`secrets/`), which you set up yourself.
 
 ## Licence and material
