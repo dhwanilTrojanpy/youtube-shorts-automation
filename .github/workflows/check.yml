@@ -1,0 +1,33 @@
+name: check
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Python files compile
+        run: python -m py_compile pipeline.py tools/*.py deploy/*.py examples/*/*.py
+      - name: Shell scripts parse
+        run: for f in setup.sh deploy/*.sh; do bash -n "$f"; done
+      - name: Settings files are valid JSON
+        run: |
+          for f in config/*.json config/channels/*.json .claude-plugin/*.json examples/*/*.json; do python -c "import json,sys; json.load(open(sys.argv[1]))" "$f"; done
+      - name: The step runner lists every step and seat
+        run: |
+          python pipeline.py list
+          python pipeline.py swarm list
+      - name: Every seat named in the settings has a persona file
+        run: |
+          python - <<'PY'
+          import json, pathlib, sys
+          c = json.load(open("config/swarm.json")); r = c["review_swarm"]
+          want = c["topic_swarm"]["seats"] + r["critics"] + r["checkers"] + r["viewers"] + ["swarm-chair"]
+          missing = [s for s in want if not pathlib.Path("agents", s + ".md").exists()]
+          sys.exit(f"missing persona files: {missing}" if missing else 0)
+          PY
+      - name: No private names or keys
+        run: |
+          ! grep -rInE "ghp_[A-Za-z0-9]{20,}|sk-ant-[A-Za-z0-9-]{20,}|AIza[0-9A-Za-z_-]{30,}|/Users/[a-z]+/" --exclude-dir=.git --exclude-dir=node_modules .

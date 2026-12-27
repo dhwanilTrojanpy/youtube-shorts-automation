@@ -1,0 +1,15 @@
+{
+  "name": "youtube-shorts-automation",
+  "version": "0.1.0",
+  "description": "Make original, sourced story Shorts with Claude Code: a trend radar, a written method for topics, hooks and scripts, paper-fold picture engines in Remotion, a seamless-loop sound mix, a review swarm, and YouTube's monetization rules as pass-or-fail checks. Every step also runs alone.",
+  "license": "MIT",
+  "keywords": [
+    "youtube",
+    "shorts",
+    "reels",
+    "remotion",
+    "faceless-channel",
+    "agent-swarm",
+    "storytelling"
+  ]
+}

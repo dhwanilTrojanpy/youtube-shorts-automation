@@ -1,0 +1,14 @@
+{
+  "name": "youtube-shorts-automation",
+  "description": "One plugin: the story Shorts workflow for Claude Code.",
+  "owner": {
+    "name": "youtube-shorts-automation authors"
+  },
+  "plugins": [
+    {
+      "name": "youtube-shorts-automation",
+      "source": "./",
+      "description": "Skills and review seats for making story Shorts. Clone the repo to get the tools and picture engines they drive."
+    }
+  ]
+}
