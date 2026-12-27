@@ -27,7 +27,7 @@ STEPS = [
     ("channels", "1 Research", "tool", "Find and track the niche's channels, so the radar knows whose Shorts to read. Pass the niche key (config/niches.json).",
      "{py} tools/channel_intel.py scan {args}", "docs/rules/01_HOW_SHORTS_SPREAD.md", "none", ["research/channels/"]),
     ("radar", "1 Research", "tool", "Shorts radar: Shorts in the niche with 3 times their channel's usual views, and what they share.",
-     "{py} tools/shorts_radar.py your-channel", "docs/rules/01_HOW_SHORTS_SPREAD.md part 4, docs/rules/02_WHAT_WINS_NOW.md", "Read for shape only. Nothing is downloaded or copied.", ["research/reach/"]),
+     "{py} tools/shorts_radar.py {channel}", "docs/rules/01_HOW_SHORTS_SPREAD.md part 4, docs/rules/02_WHAT_WINS_NOW.md", "Read for shape only. Nothing is downloaded or copied.", ["research/reach/"]),
     ("news", "1 Research", "tool", "News radar: the stories of the last 1 to 3 days, with outlet count and ad-safety colour.",
      "{py} tools/news_radar.py --youtube", "docs/rules/04_STORY_METHOD.md 4.3", "Only stories confirmed by 3 or more outlets go forward.", ["research/news/"]),
     ("topic-check", "1 Research", "tool", "Numbers for each candidate: Wikipedia reads, Shorts this month, median and best views. Pass the candidates JSON.",
@@ -68,9 +68,18 @@ STEPS = [
 BY = {s[0]: s for s in STEPS}
 
 
+def channel_key():
+    """The active channel: CHANNEL_KEY in .env, else the first name in config/channel.json."""
+    env = ROOT / ".env"
+    for line in (env.read_text().splitlines() if env.exists() else []):
+        if line.startswith("CHANNEL_KEY=") and line.split("=", 1)[1].strip():
+            return line.split("=", 1)[1].strip()
+    return json.loads((ROOT / "config/channel.json").read_text()).get("channels", ["your-channel"])[0]
+
+
 def fill(text, project, args):
     slug = Path(project).name if project else "<slug>"
-    return (text.replace("{py}", PY).replace("{project}", f'"{project}"' if project else "projects/<slug>")
+    return (text.replace("{py}", PY).replace("{channel}", channel_key()).replace("{project}", f'"{project}"' if project else "projects/<slug>")
             .replace("{slug}", slug).replace("{args}", " ".join(f'"{a}"' for a in args)))
 
 

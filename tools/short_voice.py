@@ -7,7 +7,7 @@ Reads projects/<slug>/lines.json: [{"say": "the words to speak", "text": "the wo
 Writes one take per line into projects/<slug>/voice_parts/ (a line that already has a take is not recorded again).
 Give line numbers to re-record only those lines; to get a new take of a line, change a word in it or delete its files.
 Read the printed transcript: a wrong name, number or legal word means the line is reworded and recorded again
-(docs/rules/05_VOICE.md). The voice id comes from --voice, else "voice" in config/channels/<channel>.json.
+(docs/rules/05_VOICE.md). The voice id comes from --voice, else "voice" in config/channels/<channel>.json (the channel is CHANNEL_KEY in .env, else the first in config/channel.json).
 """
 import json, sys
 from pathlib import Path
@@ -18,7 +18,9 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 def channel_voice():
     try:
-        ch = json.loads((ROOT / "config/channel.json").read_text()).get("channels", ["your-channel"])[0]
+        env = ROOT / ".env"
+        ch = next((l.split("=", 1)[1].strip() for l in (env.read_text().splitlines() if env.exists() else []) if l.startswith("CHANNEL_KEY=") and l.split("=", 1)[1].strip()), None)
+        ch = ch or json.loads((ROOT / "config/channel.json").read_text()).get("channels", ["your-channel"])[0]
         return json.loads((ROOT / f"config/channels/{ch}.json").read_text()).get("voice")
     except Exception:
         return None
