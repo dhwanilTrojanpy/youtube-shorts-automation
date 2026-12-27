@@ -12,6 +12,7 @@ add      copies the folder's upload.json and the files it names into queue/<date
          second entry for the same day, and checks the video with ffprobe (upright, under 3 minutes).
 publish  uploads that day's entry with tools/upload_youtube.py and writes POSTED.json, so it can never go up twice.
          The posting hour is the time cron runs this. --late is for a Short finished after the posting hour.
+         An empty file queue/SKIP_<date> marks a day that is meant to have no Short.
          No YouTube sign-in on this machine, or an upload that fails: a WAITING FOR YOU calendar entry and exit 1.
 YouTube locks uploads from an API project that has not passed its audit to private. Until then every upload ends
 as "WAITING FOR YOU: set to Public in Studio" with the link; after the audit set "public_after_audit": true in
@@ -65,6 +66,8 @@ def entries():
 
 def publish(d, late=False):
     dst = Q / d; mf = dst / "upload.json"
+    if (Q / f"SKIP_{d}").exists():          # a day the owner chose to leave empty
+        print(f"{d} is marked as a day without a Short"); return
     if not mf.exists():
         calendar_sync.send("waiting", f"no Short is ready for {d}", desc="The posting hour came and queue/ holds nothing for this day. See the short-make run's entry and log.")
         sys.exit(f"nothing queued for {d}")
