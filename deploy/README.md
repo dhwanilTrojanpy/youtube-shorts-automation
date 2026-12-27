@@ -78,7 +78,7 @@ answer, so APPROVE is still given by email reply or in person.
 5. Test: `.venv/bin/python tools/calendar_sync.py test`, then `.venv/bin/python tools/calendar_sync.py plan`.
 
 `.venv/bin/python tools/calendar_sync.py show` prints the planned runs without touching the calendar. Times come from
-the server clock. The calendar calls were tested against a stand-in, not yet against a real Google calendar.
+the server clock. The keyless route was tested on a Google Cloud server against a real calendar.
 
 ## Try it by hand
 

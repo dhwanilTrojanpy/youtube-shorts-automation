@@ -54,6 +54,8 @@ def service():
     if not cid or not (key.exists() or acct):
         return None, None
     from googleapiclient.discovery import build
+    import logging, warnings
+    logging.getLogger("google_auth_httplib2").setLevel(logging.ERROR); warnings.filterwarnings("ignore", message=".*per-request timeout.*")
     if key.exists():
         from google.oauth2 import service_account
         creds = service_account.Credentials.from_service_account_file(str(key), scopes=scopes)
