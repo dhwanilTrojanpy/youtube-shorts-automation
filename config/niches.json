@@ -1,0 +1,353 @@
+{
+ "dark_history": {
+  "label": "Dark & forgotten history stories",
+  "rpm_usd": [
+   4,
+   9
+  ],
+  "production_ease": 5,
+  "ad_safety": 4,
+  "queries": {
+   "long": [
+    "dark history documentary",
+    "forgotten history story",
+    "history mystery explained"
+   ]
+  },
+  "short_hashtags": [
+   "darkhistory",
+   "historyfacts"
+  ],
+  "seed_topics": [
+   "Dancing plague of 1518",
+   "Great Molasses Flood",
+   "Radium Girls",
+   "Tunguska event",
+   "Dyatlov Pass incident"
+  ]
+ },
+ "psychology": {
+  "label": "Psychology & human behaviour explained",
+  "rpm_usd": [
+   5,
+   10
+  ],
+  "production_ease": 4,
+  "ad_safety": 4,
+  "queries": {
+   "long": [
+    "psychology explained human behavior",
+    "why your brain does this"
+   ]
+  },
+  "short_hashtags": [
+   "psychologyfacts",
+   "psychology"
+  ],
+  "seed_topics": [
+   "Stanford prison experiment",
+   "Milgram experiment",
+   "Dunning\u2013Kruger effect",
+   "Cognitive dissonance",
+   "Narcissistic personality disorder",
+   "Stockholm syndrome",
+   "Placebo",
+   "Bystander effect"
+  ],
+  "animation_style": "clean 2D kinetic"
+ },
+ "money_history": {
+  "label": "Money, business & economic stories",
+  "rpm_usd": [
+   10,
+   25
+  ],
+  "production_ease": 4,
+  "ad_safety": 5,
+  "queries": {
+   "long": [
+    "rise and fall of company documentary",
+    "how money works explained",
+    "economic history explained"
+   ]
+  },
+  "short_hashtags": [
+   "businessfacts",
+   "moneyfacts"
+  ],
+  "seed_topics": [
+   "Mississippi Company",
+   "Tulip mania",
+   "Enron",
+   "Lehman Brothers",
+   "FTX",
+   "Great Depression",
+   "Wall Street Crash of 1929",
+   "South Sea Company",
+   "Theranos",
+   "Hyperinflation in the Weimar Republic"
+  ],
+  "animation_style": "dark cinematic"
+ },
+ "space_science": {
+  "label": "Space & science what-ifs",
+  "rpm_usd": [
+   4,
+   8
+  ],
+  "production_ease": 4,
+  "ad_safety": 5,
+  "queries": {
+   "long": [
+    "space documentary explained",
+    "what if science explained"
+   ]
+  },
+  "short_hashtags": [
+   "spacefacts",
+   "sciencefacts"
+  ],
+  "seed_topics": [
+   "Black hole",
+   "James Webb Space Telescope",
+   "Voyager 1",
+   "Betelgeuse",
+   "Dark matter",
+   "Mars",
+   "Neutron star",
+   "Apollo 13",
+   "Big Bang",
+   "Oumuamua",
+   "Fermi paradox",
+   "Europa (moon)"
+  ],
+  "animation_style": "cinematic space 3D"
+ },
+ "ancient_civilizations": {
+  "label": "Ancient civilizations & lost places",
+  "rpm_usd": [
+   4,
+   8
+  ],
+  "production_ease": 5,
+  "ad_safety": 5,
+  "queries": {
+   "long": [
+    "ancient civilizations documentary",
+    "lost city archaeology explained"
+   ]
+  },
+  "short_hashtags": [
+   "ancienthistory",
+   "archaeology"
+  ],
+  "seed_topics": [
+   "G\u00f6bekli Tepe",
+   "Ancient Egypt",
+   "Roman Empire",
+   "Indus Valley Civilisation",
+   "Maya civilization",
+   "Pompeii",
+   "Library of Alexandria",
+   "Bronze Age collapse"
+  ],
+  "animation_style": "documentary collage",
+  "keywords": [
+   "ancient",
+   "egypt",
+   "rome",
+   "roman",
+   "pyramid",
+   "empire",
+   "civilization",
+   "lost",
+   "greek",
+   "maya",
+   "aztec",
+   "inca",
+   "babylon",
+   "mesopotamia",
+   "archaeolog",
+   "pharaoh",
+   "bronze age",
+   "medieval",
+   "viking",
+   "temple",
+   "ruins",
+   "history"
+  ]
+ },
+ "true_crime": {
+  "label": "Unsolved cases & true crime",
+  "rpm_usd": [
+   3,
+   6
+  ],
+  "production_ease": 4,
+  "ad_safety": 2,
+  "queries": {
+   "long": [
+    "unsolved case documentary",
+    "true crime story explained"
+   ]
+  },
+  "short_hashtags": [
+   "truecrime",
+   "unsolvedmysteries"
+  ],
+  "seed_topics": [
+   "Zodiac Killer",
+   "D. B. Cooper",
+   "Isabella Stewart Gardner Museum theft",
+   "Black Dahlia"
+  ]
+ },
+ "scary_stories": {
+  "label": "Scary / horror narrated stories",
+  "rpm_usd": [
+   1,
+   3
+  ],
+  "production_ease": 5,
+  "ad_safety": 3,
+  "queries": {
+   "long": [
+    "scary stories narrated",
+    "true horror stories animated"
+   ]
+  },
+  "short_hashtags": [
+   "scarystories",
+   "horrorstories"
+  ]
+ },
+ "geopolitics_explained": {
+  "label": "Geopolitics & history explained (maps, real footage, clippings)",
+  "rpm_usd": [
+   6,
+   14
+  ],
+  "production_ease": 4,
+  "ad_safety": 3,
+  "queries": {
+   "long": [
+    "geopolitics explained",
+    "why this country is so rich explained",
+    "history of the world explained documentary",
+    "how this war started explained"
+   ]
+  },
+  "short_hashtags": [
+   "geopolitics",
+   "history"
+  ],
+  "animation_style": "documentary collage",
+  "seed_topics": [
+   "Suez Crisis",
+   "Panama Canal",
+   "Cold War",
+   "Berlin Wall",
+   "Strait of Hormuz",
+   "Partition of India",
+   "Fall of the Soviet Union",
+   "Cuban Missile Crisis",
+   "Treaty of Versailles",
+   "Opium Wars",
+   "Scramble for Africa",
+   "Marshall Plan"
+  ]
+ },
+ "megaprojects": {
+  "label": "Megaprojects & engineering (how the impossible got built)",
+  "rpm_usd": [
+   6,
+   12
+  ],
+  "production_ease": 4,
+  "ad_safety": 5,
+  "queries": {
+   "long": [
+    "megaprojects documentary",
+    "how it was built engineering explained",
+    "biggest construction projects explained"
+   ]
+  },
+  "short_hashtags": [
+   "engineering",
+   "megaprojects"
+  ],
+  "animation_style": "blueprint 3D",
+  "seed_topics": [
+   "Panama Canal",
+   "Channel Tunnel",
+   "Hoover Dam",
+   "Burj Khalifa",
+   "Three Gorges Dam",
+   "Golden Gate Bridge",
+   "International Space Station",
+   "Great Wall of China",
+   "Large Hadron Collider",
+   "Palm Jumeirah"
+  ]
+ },
+ "news_explained": {
+  "label": "Latest news explained (tech, AI, world, science, business)",
+  "rpm_usd": [
+   4,
+   10
+  ],
+  "ad_safety": 3,
+  "production_ease": 3,
+  "animation_style": "data-room 3D globe + glitch + headline wall",
+  "queries": {
+   "long": [
+    "news explained this week",
+    "tech news explained",
+    "why it matters news explained"
+   ],
+   "shorts_tags": [
+    "news",
+    "technews",
+    "explained"
+   ]
+  },
+  "seed_topics": [],
+  "note": "Topics come daily from tools/news_radar.py, not seed lists.",
+  "keywords": [
+   "war",
+   "china",
+   "trump",
+   "ai",
+   "tech",
+   "economy",
+   "election",
+   "crisis",
+   "tariff",
+   "russia",
+   "iran",
+   "israel",
+   "india",
+   "market",
+   "nvidia",
+   "openai",
+   "apple",
+   "google",
+   "explained in",
+   "geopolit",
+   "sanction",
+   "semiconductor",
+   "federal reserve",
+   "inflation"
+  ],
+  "exclude": [
+   "nfl",
+   "49ers",
+   "chiefs",
+   "rams",
+   "football",
+   "nba",
+   "game",
+   "match"
+  ]
+ }
+}

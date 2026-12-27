@@ -1,0 +1,18 @@
+{
+ "_about": "Defaults. The first name in 'channels' is the active channel; its file in config/channels/ holds the channel's own settings.",
+ "channels": [
+  "your-channel"
+ ],
+ "auto_publish": false,
+ "category": "Education",
+ "skip_image_words": [
+  "nude",
+  "naked",
+  "corpse",
+  "execution",
+  "patient",
+  "mugshot",
+  "autopsy",
+  "wounded"
+ ]
+}

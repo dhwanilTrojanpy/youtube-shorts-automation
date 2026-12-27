@@ -1,0 +1,27 @@
+{
+ "_about": "One channel. Copy this file, rename it to your channel's key, and put that key first in config/channel.json.",
+ "channel_name": "Your Channel",
+ "handle_suggestion": "@YourChannel",
+ "channel_url": "",
+ "niche_key": "news_explained",
+ "positioning": "One strange, true act, paper or place per Short, with the reason held to the end. Real material, every claim sourced.",
+ "voice": "cb:af_heart",
+ "voice_note": "One soft, made-up narrator for every Short. 'cb:<name>' speaks with Chatterbox from the reference clip assets/voices/<name>.wav; when that file is missing, a Kokoro voice of the same name makes it once. To use your own made-up voice, put a 10 to 20 second clip you own there and name it here. Never a real person's cloned voice.",
+ "audience": "English speakers worldwide. About two stories anyone can follow for each one from the home country; local terms explained in three words.",
+ "radar": {
+  "hashtags": [],
+  "on_topic": "",
+  "_note": "Leave empty to use the niche's built-in lists in tools/shorts_radar.py, or name your own hashtags (without #) and a regular expression of on-topic title words."
+ },
+ "story_rules": [
+  "Never the same story twice.",
+  "No accusation beyond the record; roles only as a named source gives them.",
+  "No AI pictures or clips of real people or events. Drawings are labelled as drawings.",
+  "No sound effects on cuts: voice and music only.",
+  "Nothing is posted without the owner's word for that Short."
+ ],
+ "brand": {
+  "mark": "YC",
+  "note": "The small corner mark is set in remotion/src/channelBrand.ts."
+ }
+}

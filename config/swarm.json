@@ -1,0 +1,20 @@
+{
+ "_about": "Settings for the two Shorts swarms. Personas live in agents/. Skills: /short-story (topic phase) and /short-review.",
+ "topic_swarm": {
+  "seats": ["swipe-judge", "loop-judge", "share-judge", "originality-judge", "record-keeper", "ad-safety-officer"],
+  "weights": {"swipe-judge": 30, "loop-judge": 25, "share-judge": 20, "originality-judge": 10, "record-keeper": 10, "ad-safety-officer": 5},
+  "hard_veto": ["record-keeper", "ad-safety-officer"],
+  "candidates": [6, 10],
+  "debate_when_scores_differ_by": 3,
+  "pass_mark": 7.5
+ },
+ "review_swarm": {
+  "critics": ["swipe-judge", "loop-judge", "sound-critic", "originality-judge"],
+  "checkers": ["fact-and-fairness-checker", "policy-officer"],
+  "viewers": ["viewer-thumb-scroller"],
+  "rubric_weights": {"hook (first 2 seconds)": 30, "holds to the end": 20, "loop": 15, "sound": 15, "originality": 10, "title and cover": 10},
+  "pass": {"weighted": 8.0, "hook (first 2 seconds)": 8, "no_item_under": 6, "blockers": 0},
+  "max_rounds": 2,
+  "stop_if_score_drops": true
+ }
+}

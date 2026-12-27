@@ -1,0 +1,19 @@
+{
+ "_about": "The numbers the Shorts checks use. Each one points at the rule it comes from. Change a number here, not in the tools.",
+ "size": [1080, 1920],
+ "fps": 30,
+ "seconds": {"min": 20, "best_from": 25, "best_to": 45, "max": 58, "_rule": "docs/rules/01_HOW_SHORTS_SPREAD.md part 6: start at 25 to 40 s; stay under 60 s whenever any third-party material is used, because one claim blocks a Short over a minute"},
+ "words": {"per_second_min": 1.9, "per_second_max": 3.1, "_rule": "roughly 60 to 100 words for 25 to 40 s at a calm pace"},
+ "loudness_lufs": {"target": -14.5, "tolerance": 1.5},
+ "true_peak_max_db": -1.0,
+ "longest_still_seconds": 3.0,
+ "loop": {"first_last_ssim_min": 0.80, "_rule": "docs/RULEBOOK.md step 9: the end runs into the start. A low score is a warning to look at the plays-twice file, not proof of a bad loop"},
+ "title_max_chars": 70,
+ "hashtags": {"min": 0, "max": 3},
+ "sources_min": 2,
+ "cover": {"size": [2160, 3840], "max_mb": 2.0},
+ "pace": {"per_week": 3, "_rule": "2 to 4 a week is the measured sweet spot in the research file; raise it only when each one is still properly made"},
+ "story_mix": {"worldwide": 2, "home_country": 1, "_rule": "two stories anyone in the world can follow for each one from the channel's home country"},
+ "voices_never": ["a real person's cloned voice"],
+ "sound_effects_on_cuts": false
+}
