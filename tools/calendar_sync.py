@@ -4,6 +4,7 @@ and which videos are posted or scheduled.
 
   .venv/bin/python tools/calendar_sync.py test                      write one test event, to prove the settings work
   .venv/bin/python tools/calendar_sync.py plan [--days 7]           (re)write the coming runs from this repo's cron schedule
+        (default days: CALENDAR_PLAN_DAYS in .env, else 7; the comment line above a job becomes its description)
   .venv/bin/python tools/calendar_sync.py job-start <job>           used by deploy/run_job.sh
   .venv/bin/python tools/calendar_sync.py job-end <job> <exit code> [log file]
   .venv/bin/python tools/calendar_sync.py event <kind> "<title>" [--when 2027-01-05T15:00:00Z] [--minutes 30] [--desc "text"] [--link URL]
@@ -36,6 +37,7 @@ REPO = ROOT.name.replace("youtube-", "").replace("-automation", "")
 STATE = ROOT / "logs/cron/calendar_state.json"
 COLORS = {"planned": "8", "running": "5", "passed": "10", "failed": "11", "waiting": "6", "approved": "2", "rejected": "4", "posted": "9", "scheduled": "3", "info": "7"}
 UTC = dt.timezone.utc
+NOTES = {}     # job name -> the comment line above it in the schedule
 
 
 def env():
@@ -107,15 +109,19 @@ def cron_jobs():
         text = ""
     m = re.search(rf"# >>> {re.escape(ROOT.name)} >>>(.*?)# <<< {re.escape(ROOT.name)} <<<", text, re.S)
     installed = bool(m); text = m.group(1) if m else (ROOT / "deploy/crontab.example").read_text()
-    jobs = []
+    jobs = []; note = ""
     for line in text.splitlines():
         p = line.split()
-        if len(p) > 6 and not line.startswith("#") and "run_job.sh" in line:
+        if line.startswith("#"):
+            note = line.lstrip("# ").strip(); continue
+        if len(p) > 6 and "run_job.sh" in line:
             name = p[p.index(next(x for x in p if x.endswith("run_job.sh"))) + 1]
             try:
                 jobs.append((name, field(p[0], 0, 59), field(p[1], 0, 23), field(p[2], 1, 31), field(p[3], 1, 12), {d % 7 for d in field(p[4], 0, 7)}))
+                NOTES[name] = note
             except ValueError:
-                continue
+                pass
+        note = ""
     return jobs, installed
 
 
@@ -162,12 +168,12 @@ def cmd_plan(days, write=True):
     if not installed:
         print("the schedule is not installed (deploy/install_cron.sh), so no planned runs were written"); return
     for t, name in runs:
-        ev.insert(calendarId=cid, body=body("planned", f"{REPO}: {name} (planned)", t, 15, "Planned by cron. It turns into RUNNING, then PASSED or FAILED, when it starts.")).execute()
-    for d, lines in often.items():
+        ev.insert(calendarId=cid, body=body("planned", f"{REPO}: {name} (planned)", t, 15, (NOTES.get(name, "") + "\n\nPlanned. It turns into RUNNING, then PASSED or FAILED, when it starts.").strip())).execute()
+    for d, lines in (often.items() if days <= 14 else []):
         b = body("planned", f"{REPO}: frequent jobs", dt.datetime.now(), 1, "These run many times a day and appear only if one fails:\n" + "\n".join(lines))
         b["start"] = {"date": d.isoformat()}; b["end"] = {"date": (d + dt.timedelta(days=1)).isoformat()}; b["transparency"] = "transparent"
         ev.insert(calendarId=cid, body=b).execute()
-    print(f"calendar: removed {len(old)} old planned event(s), wrote {len(runs)} run(s) and {len(often)} daily line(s)")
+    print(f"calendar: removed {len(old)} old planned event(s), wrote {len(runs)} run(s)")
 
 
 def quiet(job):
@@ -240,7 +246,7 @@ if __name__ == "__main__":
         if a[0] == "show":
             cmd_plan(int(opt("--days", 7)), write=False)
         elif a[0] == "plan":
-            cmd_plan(int(opt("--days", 7)))
+            cmd_plan(int(opt("--days", env().get("CALENDAR_PLAN_DAYS", 7))))
         elif a[0] == "job-start" and len(a) > 1:
             cmd_job_start(a[1])
         elif a[0] == "job-end" and len(a) > 2:

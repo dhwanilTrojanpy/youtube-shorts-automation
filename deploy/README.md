@@ -101,3 +101,20 @@ deploy/run_job.sh demo -- bash -c 'echo hello; exit 3'      # should email "[ALE
   one-time code in the subject, and only when the mail provider's own check says the sender is real (DMARC, or
   SPF and DKIM together). If your mail provider does not write that check into the message, set
   `APPROVAL_REQUIRE_AUTH=0` in `.env`; the sender's address is then easier to fake, so use a mailbox nobody else knows.
+
+## Your own timetable
+
+Copy `deploy/crontab.example` to `deploy/crontab.local` and change the times and jobs; `deploy/install_cron.sh` installs the local file when it exists. Git ignores it, and `deploy/*.local.md` too, which is the place for your own standing instructions to the scheduled runs (`deploy/run_agent.sh "read deploy/WEEK_PLAN.local.md, job <name>"`). The comment line above each job becomes its description in the calendar. Set the server clock to your own time zone first: `sudo timedatectl set-timezone <Area/City>` and `sudo systemctl restart cron`.
+
+## The posting queue and the YouTube sign-in
+
+`tools/short_queue.py` holds one finished Short per day in `queue/<date>/` and uploads it when cron runs
+`short_queue.py publish` (the posting hour). It writes the result into the calendar and never uploads a day twice.
+
+**YouTube sign-in (once, by the channel owner).** In Google Cloud Console: enable "YouTube Data API v3" and "YouTube
+Analytics API", set up the OAuth consent screen (External, yourself as test user), create an OAuth client ID of type
+"Desktop app", download its JSON and copy it to the server as `secrets/client_secret.json`. Then, in a VS Code
+terminal connected to the server (it forwards the sign-in port to your browser):
+`.venv/bin/python tools/upload_youtube.py --auth-only --channel <your channel key>`.
+Uploads from a project that has not passed YouTube's API audit stay private: the calendar then says
+"WAITING FOR YOU: set to Public in Studio". Audit form: https://support.google.com/youtube/contact/yt_api_form
