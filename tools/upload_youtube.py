@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""Optional: upload a finished video to YouTube with the official YouTube Data API.
+
+It always uploads as PRIVATE (or scheduled if you pass --publish-at), so nothing
+goes public without you seeing it first in YouTube Studio.
+
+One-time setup (manual, about 10 minutes, free):
+  1. https://console.cloud.google.com/ -> create a project -> enable "YouTube Data API v3"
+  2. OAuth consent screen: External, add your Google account as a Test user
+  3. Credentials -> Create OAuth client ID -> Desktop app -> Download JSON
+  4. Save that file as  secrets/client_secret.json  in this folder (never paste it in chat)
+First run opens your browser once to sign in; the token is saved to secrets/token.json.
+
+Usage:
+  .venv/bin/python tools/upload_youtube.py projects/<slug>/output/UPLOAD_LONG_<slug>.json
+  .venv/bin/python tools/upload_youtube.py <upload json> --publish-at 2026-12-22T14:00:00Z
+"""
+import argparse, json, sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SECRETS = ROOT / "secrets"
+SCOPES = ["https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube.force-ssl",
+          "https://www.googleapis.com/auth/yt-analytics.readonly"]
+CATEGORIES = {"Education": "27", "Entertainment": "24", "People & Blogs": "22", "Science & Technology": "28"}
+
+
+def service(channel=None):
+    from google.auth.transport.requests import Request
+    from google.oauth2.credentials import Credentials
+    from google_auth_oauthlib.flow import InstalledAppFlow
+    from googleapiclient.discovery import build
+    base = SECRETS / channel if channel else SECRETS   # one Google sign-in per channel: secrets/<channel>/token.json
+    base.mkdir(parents=True, exist_ok=True)
+    tok = base / "token.json"; cs = SECRETS / "client_secret.json"
+    creds = Credentials.from_authorized_user_file(str(tok), SCOPES) if tok.exists() else None
+    if not creds or not creds.valid:
+        if creds and creds.expired and creds.refresh_token:
+            creds.refresh(Request())
+        else:
+            if not cs.exists():
+                sys.exit("Missing secrets/client_secret.json - see the setup steps at the top of this file.")
+            creds = InstalledAppFlow.from_client_secrets_file(str(cs), SCOPES).run_local_server(port=0)
+        tok.write_text(creds.to_json()); import os; os.chmod(tok, 0o600)
+    return build("youtube", "v3", credentials=creds)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("upload_json", nargs="?")
+    ap.add_argument("--auth-only", action="store_true", help="just sign in once for this channel (uploads + analytics)")
+    ap.add_argument("--publish-at", help="ISO time to auto-publish (video stays private until then)")
+    ap.add_argument("--channel", help="channel key from config/channels/ (each channel has its own sign-in)")
+    a = ap.parse_args()
+    if a.auth_only:
+        service(a.channel); print("signed in for", a.channel or "default channel"); return
+    meta_path = Path(a.upload_json).resolve(); out = meta_path.parent
+    m = json.loads(meta_path.read_text())
+    from googleapiclient.http import MediaFileUpload
+    yt = service(a.channel or m.get("channel"))
+    status = {"privacyStatus": "private", "selfDeclaredMadeForKids": False,
+              "containsSyntheticMedia": bool(m.get("altered_or_synthetic_content"))}
+    if a.publish_at:
+        status["publishAt"] = a.publish_at
+    clean = lambda x: x.replace("<", "").replace(">", "")
+    desc = clean(m["description"]).encode("utf-8")[:4990].decode("utf-8", "ignore")
+    tags, total = [], 0
+    for t in m.get("tags", []):
+        cost = len(t) + (2 if " " in t else 0) + 1
+        if total + cost > 480:
+            break
+        tags.append(clean(t)); total += cost
+    body = {"snippet": {"title": clean(m["title"])[:100], "description": desc, "tags": tags,
+                        "categoryId": CATEGORIES.get(m.get("category"), "27"), "defaultLanguage": "en",
+                        "defaultAudioLanguage": "en"}, "status": status}
+    req = yt.videos().insert(part="snippet,status", body=body,
+                             media_body=MediaFileUpload(str(out / m["video_file"]), chunksize=8 * 1024 * 1024, resumable=True))
+    resp = None
+    import time
+    from googleapiclient.errors import HttpError
+    tries = 0
+    while resp is None:
+        try:
+            st, resp = req.next_chunk()
+        except HttpError as e:
+            if e.resp.status in (500, 502, 503, 504) and tries < 5:
+                tries += 1; time.sleep(2 ** tries); continue
+            raise
+        if st:
+            print(f"upload {int(st.progress()*100)}%")
+    vid = resp["id"]; print("Uploaded (private):", "https://youtu.be/" + vid)
+    try:
+        yt.thumbnails().set(videoId=vid, media_body=MediaFileUpload(str(out / m["thumbnail"]))).execute()
+    except Exception as e:
+        print("Thumbnail not set (custom thumbnails need a phone-verified channel):", e)
+    try:
+        yt.captions().insert(part="snippet", body={"snippet": {"videoId": vid, "language": "en", "name": "English"}},
+                             media_body=MediaFileUpload(str(out / m["captions"]))).execute()
+    except Exception as e:
+        print("Captions not uploaded:", e)
+    if m.get("playlist"):
+        try:
+            add_to_playlist(yt, vid, m["playlist"], m.get("playlist_description", ""))
+        except Exception as e:
+            print("Playlist not updated:", e)
+    (out / (meta_path.stem + "_YOUTUBE_ID.txt")).write_text(vid)
+
+
+def add_to_playlist(yt, vid, name, description=""):
+    """Adds the video to the series playlist, creating it (private) if needed. Episodes stay in order."""
+    pid = None
+    req = yt.playlists().list(part="snippet", mine=True, maxResults=50)
+    while req and not pid:
+        r = req.execute()
+        pid = next((p["id"] for p in r.get("items", []) if p["snippet"]["title"] == name), None)
+        req = yt.playlists().list_next(req, r)
+    if not pid:
+        pid = yt.playlists().insert(part="snippet,status", body={"snippet": {"title": name[:150], "description": description[:4900]},
+                                                                "status": {"privacyStatus": "private"}}).execute()["id"]
+        print("Created playlist (private):", name)
+    yt.playlistItems().insert(part="snippet", body={"snippet": {"playlistId": pid, "resourceId": {"kind": "youtube#video", "videoId": vid}}}).execute()
+    print("Added to playlist:", name)
+
+
+if __name__ == "__main__":
+    main()
