@@ -1,0 +1,563 @@
+{
+ "durationInFrames": 600,
+ "seed": "test1",
+ "background": {
+  "src": "jobs/demo/road.jpg",
+  "blur": 20,
+  "dark": 0.4
+ },
+ "palette": {
+  "paper": "#EFE9D8",
+  "paperEdge": "#C9BD9F",
+  "ink": "#1F2A1C",
+  "accent": "#5A3D9E",
+  "text": "#FFF8E8"
+ },
+ "fonts": {
+  "line": "serifItalic",
+  "big": "anton",
+  "source": "type"
+ },
+ "panels": [
+  {
+   "layers": [
+    {
+     "region": "full",
+     "media": {
+      "type": "image",
+      "src": "jobs/demo/road.jpg",
+      "objectPosition": "58% 50%",
+      "zoom": [
+       1.04,
+       1.09
+      ]
+     }
+    }
+   ],
+   "lines": [
+    {
+     "text": "A road full of people.",
+     "at": 0,
+     "x": 70,
+     "y": 1000,
+     "shade": 0.55
+    },
+    {
+     "text": "One line runs down it.",
+     "at": 30,
+     "x": 70,
+     "y": 1082,
+     "shade": 0.55
+    }
+   ],
+   "sourceLine": {
+    "text": "Test clip, placeholder only",
+    "at": 0,
+    "y": 1170
+   }
+  },
+  {
+   "foldAt": 62,
+   "foldFrames": 30,
+   "layers": [
+    {
+     "region": "full",
+     "drawing": {
+      "background": "#E9E0C6",
+      "shapes": [
+       {
+        "d": "M 0 120 H 1040",
+        "stroke": "#B79B6C",
+        "width": 1.5,
+        "opacity": 0.35
+       },
+       {
+        "d": "M 0 260 H 1040",
+        "stroke": "#B79B6C",
+        "width": 1.5,
+        "opacity": 0.35
+       },
+       {
+        "d": "M 0 400 H 1040",
+        "stroke": "#B79B6C",
+        "width": 1.5,
+        "opacity": 0.35
+       },
+       {
+        "d": "M 0 540 H 1040",
+        "stroke": "#B79B6C",
+        "width": 1.5,
+        "opacity": 0.35
+       },
+       {
+        "d": "M 0 680 H 1040",
+        "stroke": "#B79B6C",
+        "width": 1.5,
+        "opacity": 0.35
+       },
+       {
+        "d": "M 0 820 H 1040",
+        "stroke": "#B79B6C",
+        "width": 1.5,
+        "opacity": 0.35
+       },
+       {
+        "d": "M 0 960 H 1040",
+        "stroke": "#B79B6C",
+        "width": 1.5,
+        "opacity": 0.35
+       },
+       {
+        "d": "M 0 1100 H 1040",
+        "stroke": "#B79B6C",
+        "width": 1.5,
+        "opacity": 0.35
+       },
+       {
+        "d": "M 0 1240 H 1040",
+        "stroke": "#B79B6C",
+        "width": 1.5,
+        "opacity": 0.35
+       },
+       {
+        "d": "M 0 1380 H 1040",
+        "stroke": "#B79B6C",
+        "width": 1.5,
+        "opacity": 0.35
+       },
+       {
+        "d": "M 110 0 V 1500",
+        "stroke": "#B79B6C",
+        "width": 1.5,
+        "opacity": 0.35
+       },
+       {
+        "d": "M 250 0 V 1500",
+        "stroke": "#B79B6C",
+        "width": 1.5,
+        "opacity": 0.35
+       },
+       {
+        "d": "M 390 0 V 1500",
+        "stroke": "#B79B6C",
+        "width": 1.5,
+        "opacity": 0.35
+       },
+       {
+        "d": "M 530 0 V 1500",
+        "stroke": "#B79B6C",
+        "width": 1.5,
+        "opacity": 0.35
+       },
+       {
+        "d": "M 670 0 V 1500",
+        "stroke": "#B79B6C",
+        "width": 1.5,
+        "opacity": 0.35
+       },
+       {
+        "d": "M 810 0 V 1500",
+        "stroke": "#B79B6C",
+        "width": 1.5,
+        "opacity": 0.35
+       },
+       {
+        "d": "M 950 0 V 1500",
+        "stroke": "#B79B6C",
+        "width": 1.5,
+        "opacity": 0.35
+       },
+       {
+        "d": "M 60 260 C 220 180 420 250 560 200 C 760 130 900 250 990 230 L 1010 1100 C 900 1180 860 1290 700 1270 C 560 1250 520 1390 380 1340 C 250 1290 260 1130 150 1060 C 70 1000 120 820 80 700 Z",
+        "fill": "#DDD3B4",
+        "stroke": "#6B5B38",
+        "width": 4
+       },
+       {
+        "d": "M 420 560 C 540 480 760 500 820 640 C 880 790 760 930 600 930 C 430 930 330 700 420 560 Z",
+        "fill": "#8FA27C",
+        "stroke": "#3F5B3A",
+        "width": 3,
+        "opacity": 0.75
+       }
+      ],
+      "labels": [
+       {
+        "text": "our own map",
+        "x": 150,
+        "y": 420,
+        "size": 44,
+        "colour": "#6B5B38"
+       },
+       {
+        "text": "test place",
+        "x": 600,
+        "y": 1010,
+        "size": 40,
+        "align": "center",
+        "colour": "#3F5B3A"
+       }
+      ]
+     },
+     "window": {
+      "x": 390,
+      "y": 500,
+      "w": 460,
+      "h": 400,
+      "at": 122,
+      "frames": 26,
+      "hinge": "top",
+      "media": {
+       "type": "image",
+       "src": "jobs/demo/hall.jpg",
+       "zoom": [
+        1.0,
+        1.06
+       ]
+      }
+     }
+    }
+   ],
+   "lines": [
+    {
+     "text": "The map opens.",
+     "at": 100,
+     "x": 70,
+     "y": 1120,
+     "colour": "#1F2A1C"
+    }
+   ],
+   "sourceLine": {
+    "text": "Map: our drawing (test)",
+    "y": 1190
+   }
+  },
+  {
+   "foldAt": 190,
+   "foldFrames": 28,
+   "split": 760,
+   "layers": [
+    {
+     "region": "upper",
+     "media": {
+      "type": "image",
+      "src": "jobs/demo/hall.jpg",
+      "objectPosition": "45% 50%",
+      "zoom": [
+       1.02,
+       1.06
+      ]
+     }
+    },
+    {
+     "region": "lower",
+     "media": {
+      "type": "image",
+      "src": "jobs/demo/road.jpg",
+      "objectPosition": "40% 60%",
+      "zoom": [
+       1.02,
+       1.1
+      ]
+     }
+    }
+   ],
+   "lines": [
+    {
+     "text": "people in this test",
+     "at": 262,
+     "x": 420,
+     "y": 1170,
+     "shade": 0.6,
+     "size": 56
+    }
+   ],
+   "counters": [
+    {
+     "from": 0,
+     "to": 969,
+     "at": 226,
+     "frames": 34,
+     "x": 415,
+     "y": 1080,
+     "size": 190,
+     "shade": 0.55
+    }
+   ],
+   "sourceLine": {
+    "text": "Test pictures, placeholder only"
+   }
+  },
+  {
+   "foldAt": 312,
+   "foldFrames": 32,
+   "layers": [
+    {
+     "region": "full",
+     "media": {
+      "type": "image",
+      "src": "jobs/demo/night.jpg",
+      "objectPosition": "40% 50%",
+      "zoom": [
+       1.03,
+       1.1
+      ]
+     }
+    }
+   ],
+   "lines": [
+    {
+     "text": "still open",
+     "at": 356,
+     "x": 300,
+     "y": 470,
+     "size": 120
+    },
+    {
+     "text": "A band of light goes by.",
+     "at": 384,
+     "x": 300,
+     "y": 560,
+     "size": 50
+    }
+   ],
+   "light": {
+    "from": 366,
+    "to": 424,
+    "strength": 0.45,
+    "angle": 14
+   },
+   "sourceLine": {
+    "text": "Photo: placeholder",
+    "y": 1180
+   }
+  },
+  {
+   "foldAt": 430,
+   "foldFrames": 38,
+   "layers": [
+    {
+     "region": "full",
+     "drawing": {
+      "background": "#E9E0C6",
+      "shapes": [
+       {
+        "d": "M 0 120 H 1040",
+        "stroke": "#B79B6C",
+        "width": 1.5,
+        "opacity": 0.35
+       },
+       {
+        "d": "M 0 260 H 1040",
+        "stroke": "#B79B6C",
+        "width": 1.5,
+        "opacity": 0.35
+       },
+       {
+        "d": "M 0 400 H 1040",
+        "stroke": "#B79B6C",
+        "width": 1.5,
+        "opacity": 0.35
+       },
+       {
+        "d": "M 0 540 H 1040",
+        "stroke": "#B79B6C",
+        "width": 1.5,
+        "opacity": 0.35
+       },
+       {
+        "d": "M 0 680 H 1040",
+        "stroke": "#B79B6C",
+        "width": 1.5,
+        "opacity": 0.35
+       },
+       {
+        "d": "M 0 820 H 1040",
+        "stroke": "#B79B6C",
+        "width": 1.5,
+        "opacity": 0.35
+       },
+       {
+        "d": "M 0 960 H 1040",
+        "stroke": "#B79B6C",
+        "width": 1.5,
+        "opacity": 0.35
+       },
+       {
+        "d": "M 0 1100 H 1040",
+        "stroke": "#B79B6C",
+        "width": 1.5,
+        "opacity": 0.35
+       },
+       {
+        "d": "M 0 1240 H 1040",
+        "stroke": "#B79B6C",
+        "width": 1.5,
+        "opacity": 0.35
+       },
+       {
+        "d": "M 0 1380 H 1040",
+        "stroke": "#B79B6C",
+        "width": 1.5,
+        "opacity": 0.35
+       },
+       {
+        "d": "M 110 0 V 1500",
+        "stroke": "#B79B6C",
+        "width": 1.5,
+        "opacity": 0.35
+       },
+       {
+        "d": "M 250 0 V 1500",
+        "stroke": "#B79B6C",
+        "width": 1.5,
+        "opacity": 0.35
+       },
+       {
+        "d": "M 390 0 V 1500",
+        "stroke": "#B79B6C",
+        "width": 1.5,
+        "opacity": 0.35
+       },
+       {
+        "d": "M 530 0 V 1500",
+        "stroke": "#B79B6C",
+        "width": 1.5,
+        "opacity": 0.35
+       },
+       {
+        "d": "M 670 0 V 1500",
+        "stroke": "#B79B6C",
+        "width": 1.5,
+        "opacity": 0.35
+       },
+       {
+        "d": "M 810 0 V 1500",
+        "stroke": "#B79B6C",
+        "width": 1.5,
+        "opacity": 0.35
+       },
+       {
+        "d": "M 950 0 V 1500",
+        "stroke": "#B79B6C",
+        "width": 1.5,
+        "opacity": 0.35
+       },
+       {
+        "d": "M 0 1180 C 260 1090 520 1220 1040 1080 L 1040 1500 L 0 1500 Z",
+        "fill": "#C9D0B2",
+        "stroke": "#3F5B3A",
+        "width": 3
+       },
+       {
+        "d": "M 120 340 L 330 520 L 300 900 L 760 1040",
+        "stroke": "#B79B6C",
+        "width": 14,
+        "opacity": 0.6
+       }
+      ]
+     }
+    }
+   ],
+   "paths": [
+    {
+     "d": "M 520 500 A 260 260 0 1 1 519.9 500",
+     "from": 474,
+     "to": 500,
+     "stroke": "#1F2A1C",
+     "width": 6,
+     "dash": "4 16"
+    }
+   ],
+   "lines": [
+    {
+     "text": "2 km",
+     "at": 498,
+     "x": 90,
+     "y": 440,
+     "big": true,
+     "size": 140,
+     "colour": "#1F2A1C"
+    },
+    {
+     "text": "And the line ends here.",
+     "at": 520,
+     "x": 90,
+     "y": 1130,
+     "colour": "#1F2A1C",
+     "size": 58
+    }
+   ],
+   "sourceLine": {
+    "text": "Drawing: test only",
+    "y": 1195
+   }
+  }
+ ],
+ "thread": {
+  "d": "M 560 560 C 640 800 420 1240 330 1540 S 270 2100 250 2450 S 150 2800 160 3040 S 60 3700 150 4100 S 190 4900 170 5300 S 700 5900 690 6200 S 500 6500 520 6750",
+  "stroke": "#5A3D9E",
+  "width": 10,
+  "keys": [
+   {
+    "frame": 0,
+    "y": 700
+   },
+   {
+    "frame": 60,
+    "y": 1300
+   },
+   {
+    "frame": 92,
+    "y": 2100
+   },
+   {
+    "frame": 186,
+    "y": 2850
+   },
+   {
+    "frame": 218,
+    "y": 3500
+   },
+   {
+    "frame": 308,
+    "y": 4300
+   },
+   {
+    "frame": 344,
+    "y": 5000
+   },
+   {
+    "frame": 426,
+    "y": 5700
+   },
+   {
+    "frame": 468,
+    "y": 6250
+   },
+   {
+    "frame": 506,
+    "y": 6750
+   }
+  ],
+  "mark": {
+   "d": "M 508 6735 C 512 6728 530 6728 533 6736 C 537 6760 534 6800 528 6822 C 524 6832 514 6830 511 6820 C 505 6795 504 6755 508 6735 Z",
+   "from": 506,
+   "frames": 10
+  }
+ },
+ "camera": {
+  "tilt": 4,
+  "drift": 5
+ },
+ "refold": {
+  "at": 552,
+  "frames": 48,
+  "stagger": 3
+ },
+ "audio": {},
+ "brand": {
+  "show": true
+ },
+ "debug": false
+}

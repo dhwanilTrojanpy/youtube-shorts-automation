@@ -1,0 +1,378 @@
+{
+  "durationInFrames": 300,
+  "seed": 2003,
+  "height": 2.9,
+  "camera": {
+    "fov": 72,
+    "height": 1.55,
+    "smooth": 9,
+    "turnSmooth": 10,
+    "turnLead": 6,
+    "centre": [
+      468,
+      894
+    ],
+    "pitch": [
+      [
+        0,
+        0
+      ],
+      [
+        40,
+        0
+      ],
+      [
+        58,
+        -24
+      ],
+      [
+        92,
+        -27
+      ],
+      [
+        108,
+        0
+      ],
+      [
+        200,
+        0
+      ],
+      [
+        214,
+        6
+      ],
+      [
+        240,
+        9
+      ],
+      [
+        264,
+        0
+      ]
+    ]
+  },
+  "track": {
+    "half": 0.42,
+    "width": 0.05
+  },
+  "rooms": [
+    {
+      "id": "hook",
+      "left": 1.5,
+      "right": 1.7,
+      "length": 5.4,
+      "light": 1.0,
+      "exit": {
+        "side": "right",
+        "at": 3.9,
+        "width": 2.0,
+        "height": 2.35
+      },
+      "keys": [
+        [
+          0,
+          1.1
+        ],
+        [
+          36,
+          1.75
+        ],
+        [
+          62,
+          5.0
+        ]
+      ],
+      "openings": [
+        {
+          "side": "left",
+          "at": 2.9,
+          "width": 1.2,
+          "height": 2.2
+        }
+      ],
+      "words": [
+        {
+          "on": "wall",
+          "side": "front",
+          "at": 0,
+          "y": 1.5,
+          "width": 2.2,
+          "height": 2.15,
+          "read": [
+            -20,
+            25
+          ],
+          "lines": [
+            "This is",
+            {
+              "text": "one",
+              "color": "#c9402a"
+            },
+            "test"
+          ],
+          "showAt": [
+            -54,
+            -46,
+            -38
+          ]
+        }
+      ],
+      "decor": [
+        {
+          "kind": "boxes",
+          "u": -1.2,
+          "f": 4.0,
+          "size": 0.36,
+          "turn": 12
+        }
+      ]
+    },
+    {
+      "id": "floor",
+      "left": 1.6,
+      "right": 1.9,
+      "length": 5.2,
+      "light": 0.95,
+      "exit": {
+        "side": "front",
+        "width": 1.4,
+        "height": 2.3,
+        "door": {
+          "color": "#1f5f63",
+          "openAt": 134,
+          "openFrames": 24,
+          "hinge": "right",
+          "angle": 104
+        }
+      },
+      "keys": [
+        [
+          70,
+          0.05
+        ],
+        [
+          100,
+          0.85
+        ],
+        [
+          112,
+          2.1
+        ],
+        [
+          136,
+          2.95
+        ],
+        [
+          152,
+          4.6
+        ]
+      ],
+      "openings": [
+        {
+          "side": "right",
+          "at": 3.0,
+          "width": 1.4,
+          "height": 2.2
+        },
+        {
+          "side": "left",
+          "at": 1.9,
+          "width": 1.3,
+          "height": 2.2
+        }
+      ],
+      "words": [
+        {
+          "on": "carpet",
+          "at": 3.0,
+          "width": 1.2,
+          "height": 1.9,
+          "read": [
+            60,
+            90
+          ],
+          "lines": [
+            "words",
+            "on the",
+            "floor"
+          ]
+        },
+        {
+          "on": "door",
+          "y": 1.4,
+          "width": 1.08,
+          "height": 1.35,
+          "read": [
+            104,
+            134
+          ],
+          "lines": [
+            "a test",
+            "picture"
+          ],
+          "showAt": [
+            92,
+            100
+          ]
+        }
+      ],
+      "decor": [
+        {
+          "kind": "boxes",
+          "u": -1.2,
+          "f": 4.6,
+          "size": 0.46,
+          "turn": -8
+        },
+        {
+          "kind": "cone",
+          "u": 0.75,
+          "f": 1.0,
+          "size": 0.17
+        },
+        {
+          "kind": "cone",
+          "u": 0.75,
+          "f": 1.5,
+          "size": 0.17
+        },
+        {
+          "kind": "cone",
+          "u": -0.75,
+          "f": 4.0,
+          "size": 0.17
+        }
+      ]
+    },
+    {
+      "id": "photo",
+      "left": 2.3,
+      "right": 1.5,
+      "length": 4.2,
+      "light": 1.04,
+      "exit": {
+        "side": "left",
+        "at": 2.0,
+        "width": 1.9,
+        "height": 2.35
+      },
+      "keys": [
+        [
+          158,
+          0.1
+        ],
+        [
+          182,
+          1.0
+        ],
+        [
+          202,
+          3.3
+        ]
+      ],
+      "pictures": [
+        {
+          "on": "doorway",
+          "side": "front",
+          "at": 0,
+          "width": 1.8,
+          "height": 2.35,
+          "label": "PHOTO",
+          "credit": "Placeholder / credit goes here",
+          "tint": "#7fa7a0"
+        },
+        {
+          "on": "wall",
+          "side": "left",
+          "at": 3.62,
+          "y": 1.6,
+          "width": 0.8,
+          "height": 1.05,
+          "label": "PHOTO",
+          "credit": "Placeholder credit",
+          "tint": "#d58a5a"
+        }
+      ],
+      "decor": [
+        {
+          "kind": "cone",
+          "u": 0.62,
+          "f": 2.0,
+          "size": 0.17
+        },
+        {
+          "kind": "cone",
+          "u": 0.35,
+          "f": 2.55,
+          "size": 0.17
+        },
+        {
+          "kind": "cone",
+          "u": -0.2,
+          "f": 2.75,
+          "size": 0.17
+        }
+      ]
+    },
+    {
+      "id": "year",
+      "left": 1.6,
+      "right": 1.6,
+      "length": 3.9,
+      "light": 0.94,
+      "exit": {
+        "side": "front",
+        "width": 2.0,
+        "height": 2.35
+      },
+      "keys": [
+        [
+          212,
+          0.0
+        ],
+        [
+          244,
+          1.1
+        ],
+        [
+          272,
+          3.4
+        ]
+      ],
+      "openings": [
+        {
+          "side": "right",
+          "at": 2.6,
+          "width": 1.2,
+          "height": 2.2
+        }
+      ],
+      "words": [
+        {
+          "on": "sign",
+          "at": 3.3,
+          "y": 2.24,
+          "width": 1.3,
+          "height": 0.6,
+          "read": [
+            210,
+            242
+          ],
+          "lines": [
+            "1999"
+          ]
+        }
+      ],
+      "decor": [
+        {
+          "kind": "boxes",
+          "u": -1.2,
+          "f": 3.35,
+          "size": 0.4,
+          "turn": 15
+        }
+      ]
+    }
+  ],
+  "supersample": 2
+}
