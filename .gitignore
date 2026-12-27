@@ -39,3 +39,7 @@ remotion/public/jobs/*
 
 # server job logs and locks (deploy/)
 logs/
+
+# your own channel file (its address stays on your machine); the example is kept
+config/channels/*
+!config/channels/your-channel.json
