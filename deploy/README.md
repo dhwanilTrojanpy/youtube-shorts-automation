@@ -59,6 +59,23 @@ Nothing is uploaded without an `approved` record for that exact file. If the fil
 
 4. **Install the schedule:** `deploy/install_cron.sh` (remove with `--remove`).
 
+## See it all in Google Calendar (optional)
+
+`tools/calendar_sync.py` writes to one calendar: the coming 7 days of planned runs, every run as RUNNING and then
+PASSED (green) or FAILED (red, with the last log lines), WAITING FOR YOU when something needs your decision, and
+POSTED or SCHEDULED entries. It works with or without the email settings. A calendar cannot take your
+answer, so APPROVE is still given by email reply or in person.
+
+1. In Google Calendar, make a new calendar for this (not your personal one: planned entries are deleted and rewritten).
+2. In Google Cloud Console, enable the **Google Calendar API**, create a **service account**, and download a JSON key for it.
+3. In the calendar's settings, "Share with specific people": add the service account's address with **Make changes to events**.
+4. Copy the key to the server as `secrets/calendar_key.json` (`chmod 600`), and put the calendar's ID (settings, "Integrate
+   calendar") in `.env` as `CALENDAR_ID=`.
+5. Test: `.venv/bin/python tools/calendar_sync.py test`, then `.venv/bin/python tools/calendar_sync.py plan`.
+
+`.venv/bin/python tools/calendar_sync.py show` prints the planned runs without touching the calendar. Times come from
+the server clock. The calendar calls were tested against a stand-in, not yet against a real Google calendar.
+
 ## Try it by hand
 
 ```bash

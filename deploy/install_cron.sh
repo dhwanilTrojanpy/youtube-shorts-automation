@@ -9,3 +9,6 @@ OLD="$(crontab -l 2>/dev/null | sed "/^$BEGIN$/,/^$END$/d" || true)"
 if [ "${1:-}" = "--remove" ]; then printf "%s\n" "$OLD" | crontab -; echo "removed"; exit 0; fi
 { [ -n "$OLD" ] && printf "%s\n" "$OLD"; echo "$BEGIN"; sed "s|__ROOT__|$ROOT|" "$ROOT/deploy/crontab.example"; echo "$END"; } | crontab -
 echo "installed. Check with: crontab -l"
+# show the new schedule in the calendar, if one is set up
+PY="$ROOT/.venv/bin/python"; [ -x "$PY" ] || PY=python3
+"$PY" "$ROOT/tools/calendar_sync.py" plan || true

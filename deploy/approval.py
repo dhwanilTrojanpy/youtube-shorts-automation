@@ -196,6 +196,8 @@ def cmd_request(a):
     if not notify.send(subject, "\n".join(body), attach):
         rec["status"] = "send_failed"; save(rec)
         sys.exit("the approval email could not be sent (see above); the request is saved as send_failed")
+    import calendar_sync
+    calendar_sync.send("waiting", f"{rec['kind']}: {title}", minutes=60, desc=f"Reply to the email whose subject holds [APPROVE? {rid}], starting with APPROVE, CHANGES or REJECT.\nFile on the server: {src}")
     print(f"asked the owner: {subject}")
 
 
@@ -273,6 +275,8 @@ def cmd_poll(a):
                             "Please reply again to the original email and start with one word: APPROVE, CHANGES or REJECT.")
                 continue
             rec.update(status=status, note=note, answered_at=now(), answered_by=sender); save(rec); done += 1
+            import calendar_sync
+            calendar_sync.send('approved' if status == 'approved' else 'rejected' if status == 'rejected' else 'info', f"{status.replace('_', ' ')}: {rec['kind']}: {rec['title']}", minutes=15, desc='Your note:\n' + (note or '(none)'))
             nxt = {"approved": "It will be posted by the next scheduled run.", "changes_requested": "The next run fixes it and asks you again.",
                    "rejected": "It will not be posted."}[status]
             notify.send(f"Recorded: {status.replace('_', ' ').upper()} for {rec['title']}"[:180],

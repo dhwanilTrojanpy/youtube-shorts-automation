@@ -18,5 +18,8 @@ R=__ROOT__
 30 8 * * *    $R/deploy/run_job.sh health --timeout 1 -- $R/deploy/health_check.sh
 0 9 * * *     $R/deploy/run_job.sh remind --timeout 1 -- $R/.venv/bin/python $R/deploy/approval.py remind
 
+# Calendar (only if CALENDAR_ID is set in .env): rewrite the coming 7 days of planned runs, twice a day
+5 0,12 * * *  $R/deploy/run_job.sh calendar --timeout 1 -- $R/.venv/bin/python $R/tools/calendar_sync.py plan
+
 # Weekly: delete job logs older than 30 days
 0 4 * * 1     find $R/logs/cron -name '*.log' -mtime +30 -delete

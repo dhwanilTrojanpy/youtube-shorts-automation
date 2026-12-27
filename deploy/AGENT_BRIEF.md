@@ -30,6 +30,7 @@ as written; this brief only replaces the places where they say "ask the owner".
   the options>` and stop work on that project.
 
 ## Limits
+- **Calendar.** After an upload: `.venv/bin/python tools/calendar_sync.py event posted "<title>" --link <Studio link>`, or for a video set to go public later `event scheduled "<title>" --when <publish time, ISO with Z> --link <Studio link>`. When a `[DECISION]` email is sent: `event waiting "<question>"`. If no calendar is set up the command says so; carry on.
 - Never upload, publish, post a comment or send anything outward without an `approved` record for that exact file.
 - Never print, copy or email anything from `.env` or `secrets/`.
 - Never get around a bot check, a rate limit or a sign-in page. If a download is refused, use another permitted

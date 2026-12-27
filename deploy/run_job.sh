@@ -7,6 +7,7 @@
 #   (add --alert-overlap to get an email about it).
 # - Everything the job prints goes to logs/cron/<job-name>_<date>.log
 # - On any non-zero exit the last 80 log lines are emailed with tools/notify.py (settings in .env).
+# - If a calendar is set up (tools/calendar_sync.py), the run shows there as RUNNING, then PASSED or FAILED.
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
@@ -38,11 +39,13 @@ if ! flock -n 9; then
 fi
 
 echo "$(date -Is) [$NAME] start: $*" >> "$LOG"
+"$PY" tools/calendar_sync.py job-start "$NAME" >> "$LOG" 2>&1 || true
 START=$(date +%s)
 timeout --kill-after=60 "${HOURS}h" "$@" >> "$LOG" 2>&1
 CODE=$?
 MIN=$(( ($(date +%s) - START) / 60 ))
 echo "$(date -Is) [$NAME] exit $CODE after ${MIN} min" >> "$LOG"
+"$PY" tools/calendar_sync.py job-end "$NAME" "$CODE" "$ROOT/$LOG" >> "$LOG" 2>&1 || true
 
 if [ $CODE -ne 0 ]; then
   WHY="exit code $CODE"; [ $CODE -eq 124 ] || [ $CODE -eq 137 ] && WHY="stopped after the ${HOURS} hour limit"
