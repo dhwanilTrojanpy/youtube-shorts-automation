@@ -20,7 +20,7 @@ one Google Calendar you name.
 - Your sign-in token is stored only on your machine, in `secrets/`, which git ignores. It is never sent anywhere
   except to Google, to make the calls above.
 - Statistics read from YouTube are stored only on your machine, in `data/` and `research/`, which git ignores.
-  Delete those folders to remove them. Stored YouTube statistics are refreshed or dropped within 30 days.
+  Delete those folders to remove them.
 - Nothing is shared with, sold to or sent to any third party. There are no ads, cookies or trackers.
 
 ## Taking access away
