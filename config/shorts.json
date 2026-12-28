@@ -15,5 +15,6 @@
  "pace": {"per_week": 3, "_rule": "2 to 4 a week is the measured sweet spot in the research file; raise it only when each one is still properly made"},
  "story_mix": {"worldwide": 2, "home_country": 1, "_rule": "two stories anyone in the world can follow for each one from the channel's home country"},
  "voices_never": ["a real person's cloned voice"],
+ "attempts": {"max_per_day": 3, "last_start": "14:00", "no_retry_days": 7, "_rule": "a Short that fails the review is dropped and a fresh topic is tried: tools/short_attempts.py. The pass mark never moves"},
  "sound_effects_on_cuts": false
 }

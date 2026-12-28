@@ -1,6 +1,6 @@
 #!/bin/bash
 # Daily health check: fails (so run_job.sh emails you) when the disk is nearly full, the Claude sign-in
-# has stopped working, or alert emails could not be sent.
+# has stopped working. Alert emails that could not be sent are listed as a note.
 #   deploy/run_job.sh health -- deploy/health_check.sh
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
@@ -14,7 +14,9 @@ if command -v claude >/dev/null; then
   else echo "PROBLEM: Claude Code did not answer. Sign in again on the server: run 'claude' and follow the link."; echo "$OUT" | tail -5; BAD=1; fi
 else echo "PROBLEM: the claude command is not installed."; BAD=1; fi
 if [ -s logs/cron/UNSENT_ALERTS.log ]; then
-  echo "PROBLEM: these alerts could not be emailed earlier:"; cat logs/cron/UNSENT_ALERTS.log
-  mv logs/cron/UNSENT_ALERTS.log "logs/cron/UNSENT_ALERTS_$(date +%s).old"; BAD=1
+  # Not a failure: every failed job is already shown in the calendar. Set HEALTH_FAIL_ON_UNSENT_MAIL=1 to make it one again.
+  echo "NOTE: these alert emails could not be sent earlier (the failed jobs themselves are in the calendar):"; cat logs/cron/UNSENT_ALERTS.log
+  mv logs/cron/UNSENT_ALERTS.log "logs/cron/UNSENT_ALERTS_$(date +%s).old"
+  [ "${HEALTH_FAIL_ON_UNSENT_MAIL:-0}" = "1" ] && BAD=1
 fi
 exit $BAD

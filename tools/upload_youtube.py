@@ -22,10 +22,12 @@ import argparse, json, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import api_queue  # noqa: E402   one upload or update at a time on this machine; others wait for their turn
 SECRETS = ROOT / "secrets"
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube.force-ssl",
           "https://www.googleapis.com/auth/yt-analytics.readonly"]
-CATEGORIES = {"Education": "27", "Entertainment": "24", "People & Blogs": "22", "Science & Technology": "28"}
+CATEGORIES = {"Education": "27", "News & Politics": "25", "Entertainment": "24", "People & Blogs": "22", "Science & Technology": "28"}
 
 
 def service(channel=None):
@@ -61,6 +63,11 @@ def main():
         service(a.channel); print("signed in for", a.channel or "default channel"); return
     meta_path = Path(a.upload_json).resolve(); out = meta_path.parent
     m = json.loads(meta_path.read_text())
+    with api_queue.turn(f"upload: {m.get('title', meta_path.name)[:80]}"):
+        upload(a, m, meta_path, out)
+
+
+def upload(a, m, meta_path, out):
     from googleapiclient.http import MediaFileUpload
     yt = service(a.channel or m.get("channel"))
     status = {"privacyStatus": "private", "selfDeclaredMadeForKids": False,
@@ -81,26 +88,18 @@ def main():
     req = yt.videos().insert(part="snippet,status", body=body,
                              media_body=MediaFileUpload(str(out / m["video_file"]), chunksize=8 * 1024 * 1024, resumable=True))
     resp = None
-    import time
-    from googleapiclient.errors import HttpError
-    tries = 0
     while resp is None:
-        try:
-            st, resp = req.next_chunk()
-        except HttpError as e:
-            if e.resp.status in (500, 502, 503, 504) and tries < 5:
-                tries += 1; time.sleep(2 ** tries); continue
-            raise
+        st, resp = api_queue.retry(req.next_chunk, what="(upload)")     # a resumable upload carries on from where it stopped
         if st:
             print(f"upload {int(st.progress()*100)}%")
     vid = resp["id"]; print("Uploaded (private):", "https://youtu.be/" + vid)
     try:
-        yt.thumbnails().set(videoId=vid, media_body=MediaFileUpload(str(out / m["thumbnail"]))).execute()
+        api_queue.run(yt.thumbnails().set(videoId=vid, media_body=MediaFileUpload(str(out / m["thumbnail"]))))
     except Exception as e:
         print("Thumbnail not set (custom thumbnails need a phone-verified channel):", e)
     try:
-        yt.captions().insert(part="snippet", body={"snippet": {"videoId": vid, "language": "en", "name": "English"}},
-                             media_body=MediaFileUpload(str(out / m["captions"]))).execute()
+        api_queue.run(yt.captions().insert(part="snippet", body={"snippet": {"videoId": vid, "language": "en", "name": "English"}},
+                                           media_body=MediaFileUpload(str(out / m["captions"]))))
     except Exception as e:
         print("Captions not uploaded:", e)
     if m.get("playlist"):
@@ -116,14 +115,14 @@ def add_to_playlist(yt, vid, name, description=""):
     pid = None
     req = yt.playlists().list(part="snippet", mine=True, maxResults=50)
     while req and not pid:
-        r = req.execute()
+        r = api_queue.run(req)
         pid = next((p["id"] for p in r.get("items", []) if p["snippet"]["title"] == name), None)
         req = yt.playlists().list_next(req, r)
     if not pid:
-        pid = yt.playlists().insert(part="snippet,status", body={"snippet": {"title": name[:150], "description": description[:4900]},
-                                                                "status": {"privacyStatus": "private"}}).execute()["id"]
+        pid = api_queue.run(yt.playlists().insert(part="snippet,status", body={"snippet": {"title": name[:150], "description": description[:4900]},
+                                                                "status": {"privacyStatus": "private"}}))["id"]
         print("Created playlist (private):", name)
-    yt.playlistItems().insert(part="snippet", body={"snippet": {"playlistId": pid, "resourceId": {"kind": "youtube#video", "videoId": vid}}}).execute()
+    api_queue.run(yt.playlistItems().insert(part="snippet", body={"snippet": {"playlistId": pid, "resourceId": {"kind": "youtube#video", "videoId": vid}}}))
     print("Added to playlist:", name)
 
 

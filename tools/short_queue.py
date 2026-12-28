@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 Q = ROOT / "queue"
 sys.path.insert(0, str(ROOT / "tools"))
 import calendar_sync  # noqa: E402
+import api_queue  # noqa: E402
 
 
 def channel():
@@ -88,7 +89,7 @@ def publish(d, late=False):
     if json.loads((ROOT / "config/shorts.json").read_text()).get("public_after_audit"):
         try:
             sys.path.insert(0, str(ROOT / "tools")); import upload_youtube
-            upload_youtube.service(ch).videos().update(part="status", body={"id": vid, "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": bool(meta.get("altered_or_synthetic_content"))}}).execute(); public = True
+            api_queue.run(upload_youtube.service(ch).videos().update(part="status", body={"id": vid, "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": bool(meta.get("altered_or_synthetic_content"))}})); public = True
         except Exception as e:  # noqa: BLE001
             print("could not set it public:", str(e)[:300])
     (dst / "POSTED.json").write_text(json.dumps({"id": vid, "url": url, "at": dt.datetime.now().isoformat(timespec="seconds"), "public": public, "late": late}))
@@ -108,6 +109,7 @@ if __name__ == "__main__":
         for e in entries():
             print(e.name, "POSTED " if (e / "POSTED.json").exists() else "waiting", json.loads((e / "upload.json").read_text())["title"])
     elif a[:1] == ["publish"]:
-        publish(day(a), "--late" in a)
+        with api_queue.turn(f"posting the Short for {day(a)}"):     # the upload and its calendar entry go in one turn
+            publish(day(a), "--late" in a)
     else:
         sys.exit(__doc__)

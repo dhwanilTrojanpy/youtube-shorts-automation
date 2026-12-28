@@ -35,7 +35,7 @@
 //   thread             {d* (strip px, running downward), keys*: [{frame, y | p}] (how far down the ink has got), stroke, width=9,
 //                       mark: {d (strip px), from, frames, colour}}: one ink line down the whole strip
 //   camera             {keys?: [{frame, y, scale?, rotateX?}], tilt=4, drift=5, refoldScale=0.78}. No keys = follow every fold
-//   refold             {at*, frames=48, stagger=3}. If panel 0 opens with a clip, its trimBefore must be >= refold.frames x rate:
+//   refold             {at*, frames=48, stagger=3, hideAt=140: a closing sheet is dropped at this angle; 100 keeps its edge from showing below}. If panel 0 opens with a clip, its trimBefore must be >= refold.frames x rate:
 //                       during the refold the clip shows the source frames that lead up to frame 0
 //   audio              {voice, voiceVolume=1, music, musicVolume: number | [{frame, volume}], sfx: [{src, at, volume}]}
 //   brand              {show, x=48, y=296, size=92, opacity=0.5}
@@ -66,7 +66,7 @@ export type FoldStripProps = {
   durationInFrames: number; seed?: string; background?: {src: string; blur?: number; dark?: number}; palette?: Partial<FPalette>; fonts?: {line?: string; big?: string; source?: string};
   panels: FPanel[]; thread?: {d: string; keys: {frame: number; y?: number; p?: number}[]; stroke?: string; width?: number; mark?: {d: string; from: number; frames?: number; colour?: string}};
   camera?: {keys?: {frame: number; y: number; scale?: number; rotateX?: number}[]; tilt?: number; drift?: number; refoldScale?: number};
-  refold?: {at: number; frames?: number; stagger?: number};
+  refold?: {at: number; frames?: number; stagger?: number; hideAt?: number};
   audio?: {voice?: string; voiceVolume?: number; music?: string; musicVolume?: number | {frame: number; volume: number}[]; sfx?: {src: string; at: number; volume?: number}[]};
   brand?: {show?: boolean; x?: number; y?: number; size?: number; opacity?: number}; debug?: boolean;
 };
@@ -325,7 +325,7 @@ export const FoldStrip: React.FC<FoldStripProps> = (props) => {
   // hinge angle of every panel. Closing: the inner (last) panel goes first, ST frames apart; all shut 4 frames before the end
   const rLen = Math.max(12, RF - 4 - Math.max(0, N - 2) * ST);
   const ang = panels.map((_, i) => (i === 0 ? 0 : closing ? refoldAngle(f, RA + (N - 1 - i) * ST, rLen) : hinge(f, at(i), ff(i), looks[i])));
-  const mounted = panels.map((_, i) => i === 0 || (closing ? ang[i] < TUCK - 0.01 && ang.slice(1, i + 1).reduce((x, y) => x + y, 0) < 172 : f > at(i)));
+  const mounted = panels.map((_, i) => i === 0 || (closing ? ang[i] < Math.min(refold?.hideAt ?? TUCK, TUCK - 0.01) && ang.slice(1, i + 1).reduce((x, y) => x + y, 0) < 172 : f > at(i)));
   // (a coil turned past half a circle lies behind the strip; drawn further it would cut through panel 0)
 
   // where each panel's top edge is (side view), so that the camera can stay with the paper while it curls up

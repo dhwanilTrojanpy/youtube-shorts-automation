@@ -19,7 +19,7 @@ FONTS = ["/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf", "/Syste
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("project"); ap.add_argument("--photo", required=True); ap.add_argument("--words", required=True)
-    ap.add_argument("--focus", default="0.5,0.5"); ap.add_argument("--zoom", type=float, default=1.0); ap.add_argument("--accent", default="#b8412c"); ap.add_argument("--credit", default="")
+    ap.add_argument("--focus", default="0.5,0.5"); ap.add_argument("--zoom", type=float, default=1.0); ap.add_argument("--accent", default="#b8412c"); ap.add_argument("--credit", default=""); ap.add_argument("--bottom-shade", type=float, default=0.78, help="how dark the picture gets under the words (0 to 0.9); lower keeps a subject at the bottom visible")
     a = ap.parse_args()
     from PIL import Image, ImageDraw, ImageFont, ImageOps
     import numpy as np
@@ -30,7 +30,7 @@ def main():
     x0 = min(max(0, round(im.width * fx - W / 2)), im.width - W); y0 = min(max(0, round(im.height * fy - H / 2)), im.height - H)
     im = im.crop((x0, y0, x0 + W, y0 + H))
     band_top, band_bot = round(H * 0.342), round(H * 0.658)                      # the middle 16:9 band
-    shade = np.interp(np.arange(H), [0, band_top + (band_bot - band_top) * .45, band_bot, H], [0.1, 0.1, 0.78, 0.9])
+    shade = np.interp(np.arange(H), [0, band_top + (band_bot - band_top) * .45, band_bot, H], [0.1, 0.1, a.bottom_shade, min(0.9, a.bottom_shade + 0.12)])
     arr = np.asarray(im).astype("float32") * (1 - shade)[:, None, None]; im = Image.fromarray(arr.clip(0, 255).astype("uint8")); d = ImageDraw.Draw(im)
     font_path = next((f for f in FONTS if Path(f).exists()), None)
     lines = [l.strip() for l in a.words.split("|")][:2]; size = 300

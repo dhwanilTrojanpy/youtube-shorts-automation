@@ -29,10 +29,12 @@ What you see
 Without settings every command prints "calendar not set up" and exits 0, so nothing else breaks.
 A calendar cannot take your answer: approvals are still given by email reply or in person.
 """
-import datetime as dt, json, os, re, subprocess, sys
+import contextlib, datetime as dt, json, os, re, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import api_queue  # noqa: E402   one writer at a time on this machine, and a retry when Google says slow down
 REPO = ROOT.name.replace("youtube-", "").replace("-automation", "")
 STATE = ROOT / "logs/cron/calendar_state.json"
 COLORS = {"planned": "8", "running": "5", "passed": "10", "failed": "11", "waiting": "6", "approved": "2", "rejected": "4", "posted": "9", "scheduled": "3", "info": "7"}
@@ -66,7 +68,19 @@ def service():
         from google.auth import impersonated_credentials
         source, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/cloud-platform"])
         creds = impersonated_credentials.Credentials(source_credentials=source, target_principal=acct, target_scopes=scopes, lifetime=600)
-    return build("calendar", "v3", credentials=creds, cache_discovery=False).events(), cid
+    return _Line(build("calendar", "v3", credentials=creds, cache_discovery=False).events()), cid
+
+
+class _Line:
+    """The calendar's events(), with every request sent through api_queue.run (retry on a rate limit)."""
+    def __init__(self, ev):
+        self._ev = ev
+
+    def __getattr__(self, name):
+        def call(*a, **k):
+            req = getattr(self._ev, name)(*a, **k)
+            return type("Req", (), {"execute": staticmethod(lambda: api_queue.run(req))})
+        return call
 
 
 def iso(t):
@@ -232,7 +246,8 @@ def cmd_event(kind, title, when=None, minutes=30, desc="", link=""):
 def send(kind, title, **kw):
     """For other tools: never raises, so a calendar problem cannot stop a job."""
     try:
-        cmd_event(kind, title, **kw)
+        with api_queue.turn(f"calendar {REPO}: {kind}", wait=600):
+            cmd_event(kind, title, **kw)
     except Exception as e:  # noqa: BLE001
         print("calendar: could not write the event:", str(e)[:200])
 
@@ -240,9 +255,12 @@ def send(kind, title, **kw):
 if __name__ == "__main__":
     a = sys.argv[1:]
     opt = lambda name, d=None: a[a.index(name) + 1] if name in a and a.index(name) + 1 < len(a) else d
+    line = contextlib.ExitStack()
     try:
         if not a:
             sys.exit(__doc__)
+        if a[0] in ("plan", "job-start", "job-end", "event", "test"):     # a job's own start and end marks wait at most 10 minutes
+            line.enter_context(api_queue.turn(f"calendar {REPO}: {' '.join(a[:2])}", wait=None if a[0] == "plan" else 600))
         if a[0] == "show":
             cmd_plan(int(opt("--days", 7)), write=False)
         elif a[0] == "plan":
@@ -262,4 +280,6 @@ if __name__ == "__main__":
     except SystemExit:
         raise
     except Exception as e:  # noqa: BLE001   a calendar problem must never fail the job that called this
-        print("calendar: failed:", str(e)[:300]); sys.exit(0 if a and a[0] in ("job-start", "job-end") else 1)
+        print("calendar: failed:", str(e)[:300]); line.close(); sys.exit(0 if a and a[0] in ("job-start", "job-end") else 1)
+    finally:
+        line.close()
