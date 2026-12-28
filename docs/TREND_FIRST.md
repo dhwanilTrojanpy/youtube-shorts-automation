@@ -9,7 +9,7 @@ justify it afterwards.
 
 ## How
 
-1. **Read the trend before choosing.** Run the radar if today's reading is missing. In the project's topic notes,
+1. **Read the trend before choosing.** Run the radar if today's reading is missing. Its section "Trending across all of YouTube" covers every genre, not only this channel's; read that section first. In the project's topic notes,
    name the 3 strongest current trends (Shorts first), each with example videos, their views and age, and WHY it is
    moving: the subject, the format, the hook shape, the sound, the cover.
 2. **Find the angle.** For one of them, find what this channel can add: the real story behind it, a record, a

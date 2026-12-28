@@ -6,6 +6,8 @@
 Reads public pages only (yt-dlp), slowly on purpose. For every tracked channel of the niche (data/kpis.db, filled by
 channel_intel.py) it reads the Shorts tab, newest first, and marks the outliers: Shorts with at least 3 times the views
 of that channel's typical Short. It also reads the Shorts pages of the niche's hashtags and the channels found there.
+Then a wide pass reads broad hashtag pages (any genre) for what all of YouTube is watching now; --no-wide skips it,
+and a channel may name its own list as radar.wide_hashtags.
 
 Writes research/reach/<date>_<channel-key>_radar.json and .md. The report is for learning topics, hooks and formats.
 Nothing is downloaded and nothing may be copied: every Short we make is our own script, pictures and voice.
@@ -29,6 +31,11 @@ TAGS = {
     "ancient_civilizations": ["ancienthistory", "archaeology", "ancientegypt", "ancientrome", "historyfacts", "lostcivilizations",
                               "ancientmysteries"],
 }
+
+
+# the wide pass: broad pages that show what all of YouTube is watching, whatever the genre
+WIDE = ["shorts", "trending", "viral", "news", "worldnews", "explained", "facts", "didyouknow", "history", "science",
+        "space", "money", "business", "technology", "ai", "sports", "mystery", "storytime"]
 
 
 STOP = set("the a an of in on to and for is are was were with this that it its from at by as how why what who when you your "
@@ -123,6 +130,44 @@ def main():
                               "source": f"#{tag}"})
             time.sleep(1)
         print(f"[radar] #{tag:28s} read {len(ids):2d} kept {kept}", flush=True)
+    # the wide pass: no on-topic filter, a higher bar, and only Shorts young enough to still be a trend
+    wide, wide_tags = [], ([] if "--no-wide" in sys.argv else radar.get("wide_hashtags") or WIDE)
+    for tag in wide_tags:
+        if stopped:
+            break
+        try:
+            ids = [r for r in research.hashtag_shorts(tag, per_tag) if r["id"] not in seen and (not r["title"] or research.is_english(r["title"]))]
+        except Exception as e:  # noqa: BLE001
+            if "429" in str(e):
+                stopped = "stopped at a wide hashtag page: YouTube sent 429"; break
+            continue
+        kept = 0
+        for r in ids:
+            seen.add(r["id"])
+            d = research.details(r["id"])
+            if d is None:
+                continue
+            views, title = d.get("view_count") or 0, d.get("title") or ""
+            try:
+                age = (dt.date.today() - dt.datetime.strptime(d["upload_date"], "%Y%m%d").date()).days
+            except Exception:  # noqa: BLE001
+                continue
+            if not (0 < (d.get("duration") or 0) <= 180) or not research.is_english(title) or age > 30 or views < 200_000:
+                continue
+            kept += 1
+            wide.append({"id": r["id"], "title": title, "views": views, "channel": d.get("channel") or "", "age_days": age,
+                         "views_per_day": round(views / max(1, age)), "on_niche": bool(re.search(ON_TOPIC.get(niche, "."), title)),
+                         "url": f"https://youtube.com/shorts/{r['id']}", "source": f"#{tag}"})
+            time.sleep(1)
+        print(f"[radar] wide #{tag:23s} read {len(ids):2d} kept {kept}", flush=True)
+    wide.sort(key=lambda f: -f["views_per_day"])
+    wide_words = {}
+    for f in wide[:40]:
+        for w in set(re.findall(r"[a-z][a-z'-]{2,}", re.sub(r"#\w+", "", f["title"].lower()))):
+            if w not in STOP:
+                wide_words[w] = wide_words.get(w, 0) + 1
+    wide_common = [w for n, w in sorted([(n, w) for w, n in wide_words.items() if n >= 2], reverse=True)[:25]]
+
     # channels to read: the tracked ones of this niche, plus the channels whose Shorts topped this month's search
     todo = [(n, u, sb) for n, u, sb in picked] + [(n, u, None) for u, (n, _) in sorted(extra.items(), key=lambda kv: -kv[1][1])[:10]]
     done = set()
@@ -174,7 +219,8 @@ def main():
     day = dt.date.today().isoformat()
     out = ROOT / "research/reach"; out.mkdir(parents=True, exist_ok=True)
     (out / f"{day}_{key}_radar.json").write_text(json.dumps({"date": day, "channel": key, "niche": niche, "summary": summary,
-                                                             "channels": chans, "outliers": top}, indent=1, ensure_ascii=False))
+                                                             "channels": chans, "outliers": top, "wide": wide[:40],
+                                                             "wide_repeated_words": wide_common}, indent=1, ensure_ascii=False))
     md = [f"# Shorts radar: {cfg.get('channel_name', key)} ({niche})", f"_{day}_ · {len(TAGS.get(niche, []))} hashtag pages and {len(chans)} channel pages read · {len(found)} outlier Shorts"
           + (f" · {stopped}" if stopped else ""), "",
           "An outlier is a Short with at least 3 times the views of its own channel's typical Short, or a Short from the genre's hashtag pages with 50,000 views or more.",
@@ -185,6 +231,15 @@ def main():
                   f"[{f['title'][:80].replace('|', '/')}]({f['url']}) |")
     md += ["", "## What the top ones share", f"- Title traits: {summary['title_traits_of_top']}",
            f"- Typical title length: {summary['median_title_words']} words", f"- Words that repeat: {', '.join(summary['repeated_words'])}"]
+    if wide_tags:
+        md += ["", "## Trending across all of YouTube (any genre, last 30 days, fastest first)",
+               f"_{len(wide_tags)} broad hashtag pages read · {len(wide)} Shorts with 200,000 views or more_", "",
+               "Read this first when choosing a topic: the trend chooses the subject, the channel chooses the angle (`docs/TREND_FIRST.md`).", "",
+               "| Views a day | Views | Age (days) | Near our genre | Found on | Channel | Title |", "|---|---|---|---|---|---|---|"]
+        for f in wide[:30]:
+            md.append(f"| {f['views_per_day']:,} | {f['views']:,} | {f['age_days']} | {'yes' if f['on_niche'] else ''} | {f['source']} | "
+                      f"{f['channel'][:24]} | [{f['title'][:80].replace('|', '/')}]({f['url']}) |")
+        md += ["", f"- Words that repeat across them: {', '.join(wide_common) or 'none'}"]
     (out / f"{day}_{key}_radar.md").write_text("\n".join(md) + "\n")
     print(json.dumps(summary, indent=1))
     print("[radar] wrote", out / f"{day}_{key}_radar.md")
