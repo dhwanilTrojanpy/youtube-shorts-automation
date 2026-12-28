@@ -31,6 +31,9 @@ One numbered list. For each step: the rule file, the tool or skill, the gate, an
 
 ## Standing rules
 
+**0. Trend first.** Read `docs/TREND_FIRST.md` before step 1. The radar's reading of what is trending now chooses the subject; the channel chooses the angle. The topic notes must list three current trends with examples and why each moves.
+
+
 1. **Original, never mass-produced.** Before each Short, read the first lines and endings of the last six. If a stranger could guess this one's structure, change it (`rules/01`, "What keeps a series from counting as repetitive").
 2. **Real material only.** No AI pictures or clips of real people or events. Our drawings are labelled as drawings.
 3. **Under 60 seconds** whenever any third-party material is in it.

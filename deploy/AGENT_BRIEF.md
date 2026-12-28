@@ -5,6 +5,7 @@ you only by email, and decides only by email. Follow `docs/RULEBOOK.md` and `ski
 as written; this brief only replaces the places where they say "ask the owner".
 
 ## Every run, in this order
+0. Read `docs/TREND_FIRST.md`. Every new Short starts from a current trend.
 1. Read `docs/rules/00_YOUTUBE_PLATFORM_RULES.md`. If `research/cycle/PAUSED` exists, write one line to
    `research/cycle/log.md` and stop.
 2. `.venv/bin/python deploy/approval.py poll`, then `.venv/bin/python deploy/approval.py status`.

@@ -15,6 +15,8 @@ Follow `docs/RULEBOOK.md` from step 1 to step 17, in order. Each step has a skil
 6. `/fact-check-story projects/<slug>` on the finished file (step 16, Gate B).
 7. **Stop for the owner** (step 17). Send the phone file and the plays-twice file, the scores, and what no person has heard or seen. On a server: `.venv/bin/python deploy/approval.py request projects/<slug> --kind short --note "<scores and open points>"`, then end the run.
 
+**Trend first.** Before choosing anything here, read `docs/TREND_FIRST.md` and apply it: start from what is trending on YouTube now, name three trends with examples and why they move, then find this channel's angle on one. Borrow the mechanism, never a specific video.
+
 ## Where the owner decides
 - A doubtful name: short takes to pick from.
 - The music, when there are two candidates.

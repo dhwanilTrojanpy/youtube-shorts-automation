@@ -9,6 +9,8 @@ Run from the repo folder on `projects/<slug>/`. **Stop if `FACT_CHECK.md` does n
 
 One heavy job at a time. Check `.venv/bin/python tools/supervisor.py live` before a voice run or a render.
 
+**Trend first.** Before choosing anything here, read `docs/TREND_FIRST.md` and apply it: start from what is trending on YouTube now, name three trends with examples and why they move, then find this channel's angle on one. Borrow the mechanism, never a specific video.
+
 ## Steps
 
 1. **Voice.** `.venv/bin/python tools/short_voice.py projects/<slug>`. Read every printed transcript. A wrong name, number or legal word means the line is reworded in `lines.json` (`say`) and recorded again. Where `VOICE.md` asks for takes, record them and ask the owner to pick.

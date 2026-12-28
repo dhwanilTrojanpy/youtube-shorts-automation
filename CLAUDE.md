@@ -7,6 +7,7 @@ This repo makes story Shorts for a YouTube channel. Read these before doing anyt
 3. `docs/rules/04_STORY_METHOD.md`: topic tests, hook rules, script procedure.
 
 ## Rules that never bend
+- **Trend first:** every choice of topic, opening, title, cover, tags or post starts from what is trending on YouTube now (Shorts most of all), then finds this channel's angle on it. Rule and pass-or-fail check: `docs/TREND_FIRST.md`.
 - **Fairness:** no topic, title, cover, line or picture pairing may read as an accusation or claim more than the record shows.
 - **Nothing is uploaded, posted or sent outward without the owner's word for that Short.** With no answer on visibility, an upload is private.
 - **Original only:** own script, own structure, real credited material. Nothing is copied from a trending Short. No AI pictures or clips of real people or events.

@@ -7,6 +7,8 @@ description: "Picks one story Short with the topic swarm, then writes it: source
 
 Run from the repo folder. Read first: `docs/rules/00_YOUTUBE_PLATFORM_RULES.md`, `docs/rules/04_STORY_METHOD.md` (all of it), and the pass-or-fail list in `docs/rules/01_HOW_SHORTS_SPREAD.md` part 5.
 
+**Trend first.** Before choosing anything here, read `docs/TREND_FIRST.md` and apply it: start from what is trending on YouTube now, name three trends with examples and why they move, then find this channel's angle on one. Borrow the mechanism, never a specific video.
+
 ## Phase 1: the topic swarm
 
 1. Load the newest `research/topics/*_short_candidates.json` and its numbers. If there is none, run `/shorts-radar` first.

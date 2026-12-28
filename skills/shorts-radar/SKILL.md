@@ -9,6 +9,8 @@ Run from the repo folder. Read `docs/rules/00_YOUTUBE_PLATFORM_RULES.md`, then `
 
 The radar is for learning the **shape** of what works. Nothing is downloaded, and no title, line, picture or structure is copied. A candidate that only repeats a trending Short fails test 6.
 
+**Trend first.** Before choosing anything here, read `docs/TREND_FIRST.md` and apply it: start from what is trending on YouTube now, name three trends with examples and why they move, then find this channel's angle on one. Borrow the mechanism, never a specific video.
+
 ## Steps
 
 1. **Policy.** `.venv/bin/python tools/policy_watch.py`. If a rule changed, read it before going on.
