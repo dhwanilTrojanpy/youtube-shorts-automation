@@ -8,6 +8,7 @@ it only by email, and you decide only by replying to email.
 | `run_job.sh` | Wraps every scheduled job: one copy at a time, a log per day, a time limit, and an email with the last 80 log lines if the job fails |
 | `approval.py` | Emails you when a finished Short is ready, and reads your reply (APPROVE / CHANGES / REJECT) |
 | `run_agent.sh` | Starts one unattended Claude Code run with `AGENT_BRIEF.md` If Claude's usage limit stops a run, it waits 30 minutes and tries again, up to 3 times (`RETRY_WAIT_MIN`) |
+| A daily commit, if you want one | Not in this repo: a small job of your own that, once a day, commits only a fixed list of generic files (learnings, rules, docs, tests, changelog, README), after the tests pass and a scan for private words finds nothing, and makes no commit when nothing changed. On a machine without GitHub access it commits locally, and a second machine with your own sign-in fetches, scans again and pushes fast-forward only |
 | `AGENT_BRIEF.md` | What the unattended run does, and the points where it must email you and stop |
 | `health_check.sh` | Daily: disk space, Claude sign-in still working, alerts that could not be sent |
 | `crontab.example`, `install_cron.sh` | The schedule, and the command that installs it |
