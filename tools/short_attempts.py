@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DIR = ROOT / "research/attempts"
-DEFAULTS = {"max_per_day": 3, "last_start": "14:00", "no_retry_days": 7}
+DEFAULTS = {"max_per_day": 3, "last_start": "14:00", "no_retry_days": 7, "max_topic_rejects": 30}
 STOP = set("the a an of in on at to for and or with from by his her its their this that how why what who when is was were are be".split())
 
 
@@ -63,17 +63,31 @@ def recent_dropped(t=None):
     return [d for d in load(DIR / "dropped.json", []) if (t.date() - dt.date.fromisoformat(d["date"])).days < days]
 
 
+def was_built(x):
+    """A topic dropped at the topic check, before any voice or build, is a quick rejection and not a built attempt.
+    Known from the record, or from the project folder: it exists and holds no finished file."""
+    if "built" in x:
+        return bool(x["built"])
+    if x.get("result") != "dropped" or not x.get("slug"):
+        return True
+    d = ROOT / "projects" / x["slug"]
+    return not d.is_dir() or (d / "output" / "SHORT.mp4").exists()
+
+
 def may_start(t=None):
-    """(yes or no, why)."""
+    """(yes or no, why). max_per_day counts Shorts that were built; quick topic rejections have their own ceiling."""
     t = t or now(); c = cfg(); a = load(today_file(t), [])
     if any(x.get("result") == "queued" for x in a):
         return False, "today's Short is already queued"
-    if len(a) >= c["max_per_day"]:
-        return False, f"{len(a)} attempts made today, the limit is {c['max_per_day']}"
+    built = sum(1 for x in a if was_built(x)); quick = len(a) - built
+    if built >= c["max_per_day"]:
+        return False, f"{built} attempts made today, the limit is {c['max_per_day']}"
+    if quick >= c["max_topic_rejects"]:
+        return False, f"{quick} topics rejected at the topic check today, the limit is {c['max_topic_rejects']}"
     h, m = map(int, c["last_start"].split(":"))
     if a and (t.hour, t.minute) >= (h, m):       # the first attempt of the day may start at any hour
         return False, f"it is past {c['last_start']}: a new attempt could not finish before the posting hour"
-    return True, f"attempt {len(a) + 1} of {c['max_per_day']} may start"
+    return True, f"attempt {built + 1} of {c['max_per_day']} may start" + (f" ({quick} quick topic rejections today do not count)" if quick else "")
 
 
 def calendar(kind, title, desc=""):
@@ -98,12 +112,13 @@ def start(topic, slug="", t=None, note=True):
     print(f"attempt {len(a)} started: {topic}")
 
 
-def drop(topic, why, slug="", links="", t=None, note=True):
+def drop(topic, why, slug="", links="", t=None, note=True, quick=False):
     t = t or now(); a = load(today_file(t), [])
     cur = next((x for x in reversed(a) if x.get("result") == "running" and (not slug or x.get("slug") in ("", slug))), None)
     if cur is None:
         cur = {"n": len(a) + 1, "topic": topic, "slug": slug, "started": t.isoformat(timespec="seconds")}; a.append(cur)
-    cur.update(result="dropped", why=why, ended=t.isoformat(timespec="seconds"), slug=slug or cur.get("slug", "")); save(today_file(t), a)
+    cur.update(result="dropped", why=why, ended=t.isoformat(timespec="seconds"), slug=slug or cur.get("slug", ""))
+    cur["built"] = False if quick else was_built(cur); save(today_file(t), a)
     d = load(DIR / "dropped.json", []); d.append({"date": t.date().isoformat(), "topic": topic, "slug": slug, "why": why, "links": links}); save(DIR / "dropped.json", d)
     if note:
         calendar("info", f"Short attempt {cur['n']} dropped: {topic}"[:180], why + ("\n" + links if links else ""))
@@ -161,7 +176,7 @@ if __name__ == "__main__":
     elif a[:1] == ["start"] and len(a) > 1:
         start(a[1], opt("--slug"))
     elif a[:1] == ["drop"] and len(a) > 1:
-        drop(a[1], opt("--why", "failed the review"), opt("--slug"), opt("--links"))
+        drop(a[1], opt("--why", "failed the review"), opt("--slug"), opt("--links"), quick="--quick" in a)
     elif a[:1] == ["queued"]:
         queued(opt("--slug"))
     elif a[:1] == ["dropped"]:

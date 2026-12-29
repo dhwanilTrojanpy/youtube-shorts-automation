@@ -74,6 +74,26 @@ def test_giveup_writes_the_skip_file():
     assert (tmp / "queue/SKIP_2026-12-28").exists()
 
 
+def test_quick_topic_rejections_do_not_use_up_the_days_attempts():
+    tmp = fresh()
+    for i in range(5):                                  # five topics dropped at the topic check: folder, no finished file
+        (tmp / "projects" / f"q{i}").mkdir(parents=True)
+        S.start(f"quick topic number{i} word{i}", f"q{i}", t=at(6, i * 5), note=False)
+        S.drop(f"quick topic number{i} word{i}", "topic check 6.9 of 7.5", f"q{i}", t=at(6, i * 5 + 2), note=False)
+    ok, why = S.may_start(at(7))
+    assert ok and "attempt 1 of 3" in why and "5 quick" in why
+    (tmp / "projects" / "b0" / "output").mkdir(parents=True); (tmp / "projects" / "b0" / "output" / "SHORT.mp4").write_bytes(b"x")
+    S.start("built topic zulu", "b0", t=at(7), note=False); S.drop("built topic zulu", "review 7.5", "b0", t=at(9), note=False)
+    assert "attempt 2 of 3" in S.may_start(at(9, 5))[1]
+    S.start("flagged topic yankee", t=at(9, 6), note=False); S.drop("flagged topic yankee", "topic check", t=at(9, 8), note=False, quick=True)
+    assert "attempt 2 of 3" in S.may_start(at(9, 10))[1]
+    old = S.cfg; S.cfg = lambda: {**old(), "max_topic_rejects": 6}
+    try:
+        ok, why = S.may_start(at(9, 10)); assert not ok and "topic check" in why
+    finally:
+        S.cfg = old
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_") and callable(fn):
