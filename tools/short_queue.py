@@ -1,9 +1,19 @@
 #!/usr/bin/env python3
-"""The posting queue: one finished Short per day, uploaded at the posting hour.
+"""The posting queue: a finished Short per posting day, uploaded at the posting hour once the owner said yes.
 
-  .venv/bin/python tools/short_queue.py add <folder with the finished Short> [--date 2027-01-05]
+  .venv/bin/python tools/short_queue.py add <folder with the finished Short> [--date 2027-01-05 | --date next]
   .venv/bin/python tools/short_queue.py list
+  .venv/bin/python tools/short_queue.py next                      the next posting day that has no Short yet
+  .venv/bin/python tools/short_queue.py approve --date <day> --words "<the owner's own words>"
+  .venv/bin/python tools/short_queue.py move <from day> <to day>   a held Short goes to another day
   .venv/bin/python tools/short_queue.py publish [--date today] [--late]
+
+Posting days are config/shorts.json "posting" (days 0 = Monday, the hour, and "needs_approval").
+approve  records the owner's yes for THAT video file (its SHA-256). publish uploads only when the record matches the
+         file in the queue: a rebuilt or swapped file needs a new yes, and an older yes is never reused. Only run
+         approve after the owner has said yes to this Short, and put his words in --words.
+         Without a matching record publish uploads nothing: it writes one WAITING FOR YOU entry and leaves the
+         Short in the queue. Run again later the same day (cron does), it uploads as soon as the yes is there.
 
 A queue entry is a folder queue/<date>/ holding upload.json and the files it names:
   {"title": "...", "description": "...", "tags": ["..."], "video_file": "SHORT.mp4", "captions": "SHORT.srt",
@@ -18,7 +28,7 @@ YouTube locks uploads from an API project that has not passed its audit to priva
 as "WAITING FOR YOU: set to Public in Studio" with the link; after the audit set "public_after_audit": true in
 config/shorts.json and the upload is made public by the API.
 """
-import datetime as dt, json, shutil, subprocess, sys
+import datetime as dt, hashlib, json, shutil, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -36,9 +46,71 @@ def channel():
     return None
 
 
+def posting():
+    c = json.loads((ROOT / "config/shorts.json").read_text()).get("posting") or {}
+    return {"days": c.get("days", [0, 1, 2, 3, 4, 5, 6]), "hour": c.get("hour", 18), "needs_approval": c.get("needs_approval", True)}
+
+
+def is_post_day(d):
+    return dt.date.fromisoformat(d).weekday() in posting()["days"]
+
+
+def next_free(start=None):
+    """The next posting day, from tomorrow on, that holds no Short and is not marked SKIP."""
+    d = start or dt.date.today()
+    for _ in range(60):
+        d += dt.timedelta(days=1); k = d.isoformat()
+        if is_post_day(k) and not (Q / k / "upload.json").exists() and not (Q / f"SKIP_{k}").exists():
+            return k
+    sys.exit("no free posting day in the next 60 days")
+
+
 def day(a):
     d = a[a.index("--date") + 1] if "--date" in a else "today"
+    if d == "next":
+        return next_free()
     return dt.date.today().isoformat() if d == "today" else dt.date.fromisoformat(d).isoformat()
+
+
+def sha(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def approved(dst):
+    """True only if APPROVED.json was written for exactly the video file that is in the queue now."""
+    try:
+        meta = json.loads((dst / "upload.json").read_text()); rec = json.loads((dst / "APPROVED.json").read_text())
+        return bool(rec.get("words")) and rec.get("sha256") == sha(dst / meta["video_file"])
+    except (OSError, ValueError, KeyError):
+        return False
+
+
+def approve(d, words, by="owner"):
+    dst = Q / d; mf = dst / "upload.json"
+    if not mf.exists():
+        sys.exit(f"nothing queued for {d}")
+    if not words.strip():
+        sys.exit("--words is needed: the owner's own yes for this Short")
+    meta = json.loads(mf.read_text())
+    (dst / "APPROVED.json").write_text(json.dumps({"sha256": sha(dst / meta["video_file"]), "title": meta["title"], "by": by, "words": words.strip(), "at": dt.datetime.now().isoformat(timespec="seconds")}, indent=1, ensure_ascii=False))
+    print(f"approved for {d}: {meta['title']}")
+
+
+def move(a, b):
+    src, dst = Q / a, Q / b
+    if not (src / "upload.json").exists():
+        sys.exit(f"nothing queued for {a}")
+    if (src / "POSTED.json").exists():
+        sys.exit(f"{a} is already uploaded")
+    if dst.exists():
+        sys.exit(f"queue/{b} already exists")
+    src.rename(dst)
+    (dst / "ASKED.json").unlink(missing_ok=True)     # the new day asks again; an approval for this same file still counts
+    print(f"moved {a} -> {b}: {json.loads((dst / 'upload.json').read_text())['title']}")
 
 
 def add(src, d):
@@ -75,6 +147,12 @@ def publish(d, late=False):
     meta = json.loads(mf.read_text())
     if (dst / "POSTED.json").exists():
         print("already uploaded:", json.loads((dst / "POSTED.json").read_text()).get("url")); return
+    if posting()["needs_approval"] and not approved(dst):
+        note = meta.get("review_note") or ""
+        if not (dst / "ASKED.json").exists():
+            calendar_sync.send("waiting", f"watch and approve the Short: {meta['title']}", desc=f"Nothing was uploaded. It goes up only after your yes for this exact file.\n{note}\nFile: {dst / meta['video_file']}")
+            (dst / "ASKED.json").write_text(json.dumps({"at": dt.datetime.now().isoformat(timespec="seconds")}))
+        print(f"held: no approval on record for this file ({meta['title']})"); return
     ch = channel(); tok = ROOT / "secrets" / (ch or "") / "token.json"
     if not tok.exists():
         calendar_sync.send("waiting", f"Short ready, not uploaded: {meta['title']}", desc=f"This server has no YouTube sign-in yet (deploy/README.md, 'YouTube sign-in').\nFiles: {dst}")
@@ -107,7 +185,14 @@ if __name__ == "__main__":
         add(a[1], day(a))
     elif a[:1] == ["list"]:
         for e in entries():
-            print(e.name, "POSTED " if (e / "POSTED.json").exists() else "waiting", json.loads((e / "upload.json").read_text())["title"])
+            st = "POSTED  " if (e / "POSTED.json").exists() else ("approved" if approved(e) else "needs yes")
+            print(e.name, st, json.loads((e / "upload.json").read_text())["title"])
+    elif a[:1] == ["next"]:
+        print(next_free())
+    elif a[:1] == ["approve"] and "--words" in a:
+        approve(day(a), a[a.index("--words") + 1], a[a.index("--by") + 1] if "--by" in a else "owner")
+    elif a[:1] == ["move"] and len(a) == 3:
+        move(dt.date.fromisoformat(a[1]).isoformat(), dt.date.fromisoformat(a[2]).isoformat())
     elif a[:1] == ["publish"]:
         with api_queue.turn(f"posting the Short for {day(a)}"):     # the upload and its calendar entry go in one turn
             publish(day(a), "--late" in a)
