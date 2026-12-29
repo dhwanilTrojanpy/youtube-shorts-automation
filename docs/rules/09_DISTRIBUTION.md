@@ -56,6 +56,7 @@ Rules:
 4. If the long video is delayed, every reel moves with it. If the long video is pulled, unposted reels are held.
 5. Reach Shorts (`docs/REACH.md`) share the channel. Keep 3 hours or more between any two Shorts on the channel, and no more than 3 Shorts a day in all. A reel from the long video has priority over a reach Short for a slot.
 6. If a correction is open on the long video, hold the reel that repeats the corrected claim until its script and captions are fixed and re-checked.
+7. **Never publish Shorts in a batch.** One Short at a time; nothing else goes public within the 3 hours of rule 5, and the posting queue takes one Short a day (`tools/short_queue.py`). Why: in each batch posted within minutes on this channel, one Short took most of the views (1,181 against 126, 64 and 60; 862 against 288, 252 and 207; 1,088 against 305 and 193; read 28 December 2026).
 
 ## 9.4 The link to the long video
 

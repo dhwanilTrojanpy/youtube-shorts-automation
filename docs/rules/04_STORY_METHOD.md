@@ -63,6 +63,14 @@ Six hook shapes that keep these rules. Use a different one from the last three S
 | The reversal | The popular version, about to break | "The photo is real. The story with it is not." |
 | The rule | A rule that sounds absurd and is true | "By law, this bridge must be repainted every single day." |
 
+## 4.4a The second hook: seconds 5 to 10
+
+| Rule | Why |
+|---|---|
+| 4.4a.1 Between second 5 and second 10 a new picture arrives, and the line spoken there adds a new piece of the story. | On the channel's own Shorts the opening held and about 4 in 10 viewers left in this window (10 Shorts measured, 28 December 2026). |
+| 4.4a.2 That line is never set-up, background, a date or a restated hook. Move those later or cut them. | The hook bought two seconds. The next line has to buy the rest. |
+| 4.4a.3 The "holds to the end" review seat names the line and the picture in this window and judges them. | A rule nobody checks is not kept. |
+
 ## 4.5 Script procedure (in this order)
 
 1. **Write the last line first.** It gives the reason. It must also run into the first line, so the Short loops.
@@ -104,12 +112,14 @@ One soft, made-up narrator for the channel (`config/channels/<channel>.json`, `v
 - **Voice and music only.** No sound effect when a picture, page or fold changes. Changes land on the music's beat.
 - One piece of licensed music, chosen by ear by the owner when possible, never the track of the last Short. Licence line kept by `tools/music.py`.
 - **Seamless loop:** the last word runs into the first. No closing move, pause or fade. Voice, music and camera carry through the join. `tools/short_mix.py` builds the sound for this; the plays-twice file is how it is judged.
+- **The last line earns the loop.** It gives a reason to stay to the final word, or it makes the first shot mean something new on the second pass. The "loop" review seat quotes it and judges it. On the channel's own Shorts only 13 to 31% of viewers reached the last second (10 Shorts measured, 28 December 2026), so a clean join alone is not enough.
 
 ## 4.9 Title, description, cover, links
 
 | Item | Rule |
 |---|---|
 | Title | Person or thing plus the surprising fact, without the answer. 70 characters or fewer. Search YouTube for it first; change it if a Short already has it. |
+| Title, what our numbers hint | Build it on one person, one decision or one sum of money, with the answer held back. **Weak evidence:** the four most-viewed Shorts to 28 December 2026 had this shape, but they were also the winners of same-minute batches, which could explain the gap alone. A preference, not a gate. |
 | Description | Two sentences that tell the story, then "What the record shows", then which pictures are drawings or reconstructions, then SOURCES with links and dates, then the synthetic-voice line. |
 | Hashtags | 0 to 3, only the real event or subject. |
 | Cover | 9:16 JPG under 2 MB from one real photo (`tools/short_cover.py`). |

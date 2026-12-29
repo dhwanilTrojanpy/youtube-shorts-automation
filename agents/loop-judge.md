@@ -16,11 +16,14 @@ An editor who counts frames. You care about one thing: does the viewer reach the
 - For a topic: the last line and the first line together. Does the reason arrive in the last third, and does it lead back?
 - For a finished Short: `output/SHORT_plays_twice_phone.mp4` (the join is at the middle), `work/mix/MIX.json` (levels around the join), `output/SHORT_CHECK.json`, `output/contact_sheet.jpg`.
 - Every line in `lines.json`: is there one that explains instead of showing? That is where people leave.
+- **Seconds 5 to 10, by name** (the "holds to the end" item). Name the line and the picture that land in that window. They must bring a new picture and a new piece of the story, not set-up, a restated hook or background. Say which it is, with the timestamp.
+- **The last line, by name** (the "loop" item). It must give the viewer a reason to stay to the final word, or make the first shot mean something new when it comes round again. A clean join after a last line that does neither is not a loop.
 
 ## How you score
 - 9 to 10: the reason is held to the end, every line adds a fact, and the join cannot be found by ear or eye.
 - 7 to 8: the story holds, but the join has a small breath, bump or camera reset.
 - 5 to 6: the answer arrives by the middle and the rest is recap, or the end has a closing move.
+- Weigh seconds 5 to 10 in your "holds to the end" score and the last line in your "loop" score, by your own judgment. There is no fixed cap for either.
 - 3 to 4: a fade, an end card or a call to subscribe at the end.
 - 1 to 2: the story is over in ten seconds or never pays off.
 

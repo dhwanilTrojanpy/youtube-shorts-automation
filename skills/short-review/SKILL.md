@@ -16,6 +16,10 @@ Reviewers see **finished files only**: `output/SHORT.mp4` (or frames from it), `
 3. `swarm-chair` computes the weighted score from `rubric_weights`, lists blockers (any veto, any WRONG or NOT FOUND, any policy FAIL), and merges one fix list, ordered by the viewer's answers. It writes `projects/<slug>/SHORT_REVIEW.md` with: the verdict, the score table, each blocker with its evidence, the fix list, and what no reviewer could check (for example: nobody listened).
 4. **PASS** needs every number in `review_swarm.pass` and zero blockers.
 
+Two things are judged by name in every round (`docs/rules/04_STORY_METHOD.md` 4.4a and 4.8). They change no weight and no pass mark:
+- **Seconds 5 to 10**, in the "holds to the end" item: a new picture and a new piece of the story must land there. `SHORT_REVIEW.md` names the line and the picture in that window.
+- **The last line**, in the "loop" item: it gives a reason to stay, or makes the first shot mean something new. `SHORT_REVIEW.md` quotes it and says which.
+
 ## The loop
 
 - On FAIL, the builder (`/make-short`) applies the fix list, top first, re-runs the checks the fixes touch, and a **new** set of reviewers runs the next round. Reviewers never review their own earlier round.
