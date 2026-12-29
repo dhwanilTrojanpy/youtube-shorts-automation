@@ -65,7 +65,17 @@ The full research, with sources and dates, is [docs/rules/01_HOW_SHORTS_SPREAD.m
 | 5 | The channel is original | A gate, not a score: failing it lowers reach for everything |
 | 6 | Freshness | News helps through a side door: "why could this happen", not "what happened" |
 
-Little or no evidence of a direct effect: posting hour, hashtag count, daily volume, subscriber count, the cover.
+Little or no evidence of a direct effect in the swipe feed: posting hour, hashtag count, daily volume, subscriber count, the cover.
+
+### Covers
+
+The swipe feed plays the video, so there the **first frame** is the cover: it holds the strongest picture and is clear with the sound off. A cover picture is what people see in search, in Shorts shelves and on the channel's Shorts tab, small, with the title over its bottom quarter. So every Short gets:
+
+1. **Three ideas that really differ**, written in `projects/<slug>/cover_plan.json`: one real, licensed picture each, one clear subject shown large, two to four big words that raise a question the video answers.
+2. **A fresh reviewer's pick**, made from a sheet that shows the three at phone size (`tools/short_cover.py make`, then `pick`).
+3. **A check that must pass** (`tools/short_cover.py check`): size, word count, readable at 120 px wide, words and subject inside the safe area, nothing lying over the words, every cover word found in the script, title or description, licence and source recorded, and a layout, picture and first word unlike the last covers. `tools/short_queue.py add` refuses a Short without it (`config/shorts.json`, `cover.needs_check`).
+
+The upload sets the cover once YouTube has finished processing the video. If that does not work, the owner's calendar entry names the file to set in Studio, and the video upload is never repeated or held back. Letters are set in Anton (`assets/fonts/`, SIL Open Font License).
 
 What the latest scan of winners found is in [docs/rules/02_WHAT_WINS_NOW.md](docs/rules/02_WHAT_WINS_NOW.md). It dates quickly. `/shorts-radar` writes a fresh one for your niche.
 
@@ -141,7 +151,7 @@ Open Claude Code in the folder.
 | `/shorts-radar` | Policy check, outlier Shorts in your niche, news, and 6 to 10 original candidates with numbers |
 | `/short-story` | The topic swarm picks one; sources and pictures are collected; hook, script and upload sheet are written |
 | `/fact-check-story projects/<slug>` | Gate A. No voice is made before it passes |
-| `/make-short projects/<slug>` | Voice, picture timed to the measured voice, loop mix, delivery files, cover, machine checks |
+| `/make-short projects/<slug>` | Voice, picture timed to the measured voice, loop mix, delivery files, three cover ideas with one picked and checked, machine checks |
 | `/short-review projects/<slug>` | Seven fresh agents review; fixes; review again, two rounds at most |
 | `/upload-video projects/<slug>` | Only after you say so for this Short |
 | `/shorts-autopilot` | All of the above for one Short, stopping for you before anything is posted |
@@ -228,7 +238,7 @@ A Short passes review at a weighted 7.8 with the hook at 8 or more and no blocke
 | `short_voice.py`, `short_assemble.py` | Record line by line with a read-back; build the word clock |
 | `short_mix.py` | Voice and music only; seamless loop; about -14.5 LUFS |
 | `short_finish.py` | Upload file, phone file, plays-twice file, first frame, contact sheet |
-| `short_cover.py` | 9:16 cover from one real photo, under 2 MB |
+| `short_cover.py` | Three 9:16 cover ideas from real photos (`make`), the reviewer's choice (`pick`) and the pass-or-fail list (`check`): readable at phone size, inside the safe area, true to the story, licence recorded, not like the last covers |
 | `short_check.py`, `short_listen.py` | Machine checks and a final listen by speech-to-text |
 | `music.py` | Music library with licence lines |
 | `policy_watch.py` | Watches YouTube's policy pages for changes |

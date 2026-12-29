@@ -20,7 +20,10 @@ A queue entry is a folder queue/<date>/ holding upload.json and the files it nam
    "thumbnail": "cover.jpg", "altered_or_synthetic_content": true, "after_upload": "notes for the owner"}
 add      copies the folder's upload.json and the files it names into queue/<date>/ (default: today), refuses a
          second entry for the same day, and checks the video with ffprobe (upright, under 3 minutes).
+add      also needs the cover's check to have passed for that very cover file (tools/short_cover.py; "cover" in the settings).
 publish  uploads that day's entry with tools/upload_youtube.py and writes POSTED.json, so it can never go up twice.
+         The cover is set after YouTube has processed the video. If that fails, the owner's entry says "Set this cover
+         in Studio" with the file; the video upload is never repeated or held back for a cover.
          The posting hour is the time cron runs this. --late is for a Short finished after the posting hour.
          An empty file queue/SKIP_<date> marks a day that is meant to have no Short.
          No YouTube sign-in on this machine, or an upload that fails: a WAITING FOR YOU calendar entry and exit 1.
@@ -49,6 +52,24 @@ def channel():
 def posting():
     c = json.loads((ROOT / "config/shorts.json").read_text()).get("posting") or {}
     return {"days": c.get("days", [0, 1, 2, 3, 4, 5, 6]), "hour": c.get("hour", 18), "needs_approval": c.get("needs_approval", True)}
+
+
+def cover_rules():
+    return json.loads((ROOT / "config/shorts.json").read_text()).get("cover") or {}
+
+
+def cover_note(dst, meta):
+    """The line for the owner's calendar entry when the cover could not be set by the upload; empty when it was set."""
+    name = meta.get("thumbnail")
+    if not name or not (dst / name).exists():
+        return ""
+    try:
+        rec = json.loads((dst / "upload_COVER.json").read_text())
+    except (OSError, ValueError):
+        rec = {"set": False, "why": "the upload left no record for the cover"}
+    if rec.get("set"):
+        return ""
+    return f"Set this cover in Studio (Details, Thumbnail; on the phone: Edit, the pencil on the picture): {dst / name}\nWhy the upload did not set it: {rec.get('why')}"
 
 
 def is_post_day(d):
@@ -96,7 +117,10 @@ def approve(d, words, by="owner"):
     if not words.strip():
         sys.exit("--words is needed: the owner's own yes for this Short")
     meta = json.loads(mf.read_text())
-    (dst / "APPROVED.json").write_text(json.dumps({"sha256": sha(dst / meta["video_file"]), "title": meta["title"], "by": by, "words": words.strip(), "at": dt.datetime.now().isoformat(timespec="seconds")}, indent=1, ensure_ascii=False))
+    rec = {"sha256": sha(dst / meta["video_file"]), "title": meta["title"], "by": by, "words": words.strip(), "at": dt.datetime.now().isoformat(timespec="seconds")}
+    if meta.get("thumbnail") and (dst / meta["thumbnail"]).exists():
+        rec["cover_sha256"] = sha(dst / meta["thumbnail"])       # which cover he was shown; the yes itself is tied to the video file
+    (dst / "APPROVED.json").write_text(json.dumps(rec, indent=1, ensure_ascii=False))
     print(f"approved for {d}: {meta['title']}")
 
 
@@ -125,7 +149,14 @@ def add(src, d):
     w, h, dur = p["streams"][0]["width"], p["streams"][0]["height"], float(p["format"]["duration"])
     if h <= w or dur > 180:
         sys.exit(f"not a Short: {w} x {h}, {dur:.0f} s")
+    if cover_rules().get("needs_check"):
+        import short_cover
+        cover = src / (meta.get("thumbnail") or "cover.jpg")
+        if not meta.get("thumbnail") or not short_cover.passed(src, cover):
+            sys.exit(f"the cover has not passed its check: run tools/short_cover.py make, pick and check on the project first ({src / 'COVER.json'})")
     dst.mkdir(parents=True, exist_ok=True)
+    if (src / "COVER.json").exists():
+        shutil.copy2(src / "COVER.json", dst / "COVER.json")
     for k in ("video_file", "captions", "thumbnail"):
         if meta.get(k) and (src / meta[k]).exists():
             shutil.copy2(src / meta[k], dst / Path(meta[k]).name); meta[k] = Path(meta[k]).name
@@ -150,7 +181,7 @@ def publish(d, late=False):
     if posting()["needs_approval"] and not approved(dst):
         note = meta.get("review_note") or ""
         if not (dst / "ASKED.json").exists():
-            calendar_sync.send("waiting", f"watch and approve the Short: {meta['title']}", desc=f"Nothing was uploaded. It goes up only after your yes for this exact file.\n{note}\nFile: {dst / meta['video_file']}")
+            calendar_sync.send("waiting", f"watch and approve the Short: {meta['title']}", desc=f"Nothing was uploaded. It goes up only after your yes for this exact file.\n{note}\nFile: {dst / meta['video_file']}" + (f"\nCover: {dst / meta['thumbnail']}" if meta.get("thumbnail") else ""))
             (dst / "ASKED.json").write_text(json.dumps({"at": dt.datetime.now().isoformat(timespec="seconds")}))
         print(f"held: no approval on record for this file ({meta['title']})"); return
     ch = channel(); tok = ROOT / "secrets" / (ch or "") / "token.json"
@@ -170,8 +201,9 @@ def publish(d, late=False):
             api_queue.run(upload_youtube.service(ch).videos().update(part="status", body={"id": vid, "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": bool(meta.get("altered_or_synthetic_content"))}})); public = True
         except Exception as e:  # noqa: BLE001
             print("could not set it public:", str(e)[:300])
-    (dst / "POSTED.json").write_text(json.dumps({"id": vid, "url": url, "at": dt.datetime.now().isoformat(timespec="seconds"), "public": public, "late": late}))
-    notes = meta.get("after_upload", "")
+    cover = cover_note(dst, meta)
+    (dst / "POSTED.json").write_text(json.dumps({"id": vid, "url": url, "at": dt.datetime.now().isoformat(timespec="seconds"), "public": public, "late": late, "cover_set": bool(meta.get("thumbnail")) and not cover}))
+    notes = (cover + "\n" if cover else "") + meta.get("after_upload", "")
     if public:
         calendar_sync.send("posted", meta["title"], link=f"https://youtube.com/shorts/{vid}", desc=notes)
     else:

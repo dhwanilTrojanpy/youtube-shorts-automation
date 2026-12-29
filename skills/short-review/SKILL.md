@@ -7,7 +7,7 @@ description: "Reviews a finished Short with a swarm of fresh agents (hook, loop,
 
 Run from the repo folder on `projects/<slug>/`. This is a gate: nothing is sent to the owner, packaged or uploaded until `SHORT_REVIEW.md` says PASS.
 
-Reviewers see **finished files only**: `output/SHORT.mp4` (or frames from it), `output/SHORT_first.jpg`, `output/contact_sheet.jpg`, `output/SHORT_plays_twice_phone.mp4`, `output/cover.jpg`, `output/SHORT_CHECK.json`, `work/mix/MIX.json`, the transcript from `tools/short_listen.py`, `script.json` and `sources.md`. They do not see the builder's notes or reasons.
+Reviewers see **finished files only**: `output/SHORT.mp4` (or frames from it), `output/SHORT_first.jpg`, `output/contact_sheet.jpg`, `output/SHORT_plays_twice_phone.mp4`, `output/cover.jpg`, `output/covers/covers_sheet.jpg`, `output/COVER.json`, `output/SHORT_CHECK.json`, `work/mix/MIX.json`, the transcript from `tools/short_listen.py`, `script.json` and `sources.md`. They do not see the builder's notes or reasons.
 
 ## One round
 
@@ -16,7 +16,9 @@ Reviewers see **finished files only**: `output/SHORT.mp4` (or frames from it), `
 3. `swarm-chair` computes the weighted score from `rubric_weights`, lists blockers (any veto, any WRONG or NOT FOUND, any policy FAIL), and merges one fix list, ordered by the viewer's answers. It writes `projects/<slug>/SHORT_REVIEW.md` with: the verdict, the score table, each blocker with its evidence, the fix list, and what no reviewer could check (for example: nobody listened).
 4. **PASS** needs every number in `review_swarm.pass` and zero blockers.
 
-Two things are judged by name in every round (`docs/rules/04_STORY_METHOD.md` 4.4a and 4.8). They change no weight and no pass mark:
+Four things are judged by name in every round (`docs/rules/04_STORY_METHOD.md` 4.4a, 4.8 and 4.9). They change no weight and no pass mark:
+- **The first frame as a cover**, in the "hook" item: `output/SHORT_first.jpg` is looked at as a still at phone size. It must be the strongest picture of the Short and be clear with the sound off: the subject reads and the on-screen words read in under a second. `SHORT_REVIEW.md` says what a viewer sees in it. In the swipe feed this frame is the only cover there is.
+- **The cover**, in the "title and cover" item: `output/cover.jpg` and `output/covers/covers_sheet.jpg` are judged at the small size on the sheet. One clear subject, two to four words that raise a question the video answers, nothing the story does not say, and `output/COVER.json` says PASS. A missing or failed cover check is a blocker.
 - **Seconds 5 to 10**, in the "holds to the end" item: a new picture and a new piece of the story must land there. `SHORT_REVIEW.md` names the line and the picture in that window.
 - **The last line**, in the "loop" item: it gives a reason to stay, or makes the first shot mean something new. `SHORT_REVIEW.md` quotes it and says which.
 

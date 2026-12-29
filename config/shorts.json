@@ -11,7 +11,7 @@
  "title_max_chars": 70,
  "hashtags": {"min": 0, "max": 3},
  "sources_min": 2,
- "cover": {"size": [2160, 3840], "max_mb": 2.0},
+ "cover": {"size": [2160, 3840], "max_mb": 2.0, "needs_check": true, "words": [2, 4], "safe": {"top": 0.078, "bottom": 0.75, "side": 0.06}, "small_width": 120, "small_cap_px": 7, "contrast_min": 4.5, "differ_bits": 10, "look_back": 3, "wait_processing_s": 600, "_rule": "tools/short_cover.py and docs/rules/04_STORY_METHOD.md 4.9. Covers are seen small in search, Shorts shelves and the channel's Shorts tab, with the title over the bottom quarter, so the words and the subject stay between safe.top and safe.bottom. needs_check: a Short is not queued until its cover passed. wait_processing_s: how long the upload waits for YouTube to process the video before it sets the cover once"},
  "posting": {"days": [0, 2, 5], "hour": 18, "needs_approval": true, "_rule": "tools/short_queue.py. Days a Short may go up (0 = Monday) and the hour. needs_approval: nothing is uploaded without the owner's yes on record for that exact file"},
  "pace": {"per_week": 3, "_rule": "2 to 4 a week is the measured sweet spot in the research file; raise it only when each one is still properly made"},
  "story_mix": {"worldwide": 2, "home_country": 1, "_rule": "two stories anyone in the world can follow for each one from the channel's home country"},

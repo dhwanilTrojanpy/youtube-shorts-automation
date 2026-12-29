@@ -21,7 +21,12 @@ One heavy job at a time. Check `.venv/bin/python tools/supervisor.py live` befor
 6. **Render.** `cd remotion && npx remotion render src/index.ts <Engine> ../projects/<slug>/work/render.mp4 --props=<props.json> --crf=15 --concurrency=3 --log=error`. The engine stops with a message if the timing is wrong.
 7. **Sound.** `.venv/bin/python tools/short_mix.py projects/<slug> --props <props.json> --music <licensed file> --from <seconds>`. Voice and music only. Read the join levels it prints.
 8. **Finish.** `.venv/bin/python tools/short_finish.py projects/<slug> projects/<slug>/work/render.mp4`.
-9. **Cover.** `.venv/bin/python tools/short_cover.py projects/<slug> --photo <real photo> --words "LINE ONE|LINE TWO"`.
+9. **Cover: three ideas, one pick, one check.** A cover is seen small, in search, in Shorts shelves and on the channel's Shorts tab, with the title printed over its bottom quarter.
+   - Write `projects/<slug>/cover_plan.json` with **three ideas that really differ** (another picture or another layout, and other words). The format is at the top of `tools/short_cover.py`. Each idea: one real, licensed picture from `reference/`, one clear subject shown large, **two to four big words** that raise a question the video answers, the licence and the source, and the question and where it is answered. Never a made-up picture shown as real; a drawing is labelled as a drawing. Nothing the story does not say.
+   - `.venv/bin/python tools/short_cover.py make projects/<slug>` writes the three covers and `output/covers/covers_sheet.jpg`, which shows them at phone size too. Look at the sheet. Fix what is cut off, covered or dull, and make again.
+   - A **fresh** subagent that has not seen the build ranks the three from the sheet at small size and names the weakest point of each. Fix those, make again, then `.venv/bin/python tools/short_cover.py pick projects/<slug> <letter> --why "<the reviewer's reason>"`.
+   - `.venv/bin/python tools/short_cover.py check projects/<slug>` must say PASS: readable small, inside the safe area, true to the story, licence recorded, and not like the last covers. `tools/short_queue.py add` refuses a Short whose cover has not passed.
+   - **The first frame is the cover in the swipe feed**, where no cover is shown. Frame one holds the strongest picture of the Short and is clear with the sound off.
 10. **Checks.** `.venv/bin/python tools/short_check.py projects/<slug>`, then `.venv/bin/python tools/short_listen.py projects/<slug>` on the finished file. Fix every FAIL. Look at every WARN by eye, above all the plays-twice file.
 
 ## Report

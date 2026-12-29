@@ -18,7 +18,7 @@ Usage:
   .venv/bin/python tools/upload_youtube.py projects/<slug>/output/UPLOAD_LONG_<slug>.json
   .venv/bin/python tools/upload_youtube.py <upload json> --publish-at 2026-12-22T14:00:00Z
 """
-import argparse, json, sys
+import argparse, json, sys, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -93,10 +93,10 @@ def upload(a, m, meta_path, out):
         if st:
             print(f"upload {int(st.progress()*100)}%")
     vid = resp["id"]; print("Uploaded (private):", "https://youtu.be/" + vid)
-    try:
-        api_queue.run(yt.thumbnails().set(videoId=vid, media_body=MediaFileUpload(str(out / m["thumbnail"]))))
-    except Exception as e:
-        print("Thumbnail not set (custom thumbnails need a phone-verified channel):", e)
+    if m.get("thumbnail"):
+        cover = set_cover(yt, vid, out / m["thumbnail"], wait_s=cover_wait())
+        (out / (meta_path.stem + "_COVER.json")).write_text(json.dumps(cover, indent=1))
+        print("Cover set." if cover["set"] else "Cover not set: " + cover["why"])
     try:
         api_queue.run(yt.captions().insert(part="snippet", body={"snippet": {"videoId": vid, "language": "en", "name": "English"}},
                                            media_body=MediaFileUpload(str(out / m["captions"]))))
@@ -108,6 +108,48 @@ def upload(a, m, meta_path, out):
         except Exception as e:
             print("Playlist not updated:", e)
     (out / (meta_path.stem + "_YOUTUBE_ID.txt")).write_text(vid)
+
+
+def cover_wait():
+    try:
+        return int(json.loads((ROOT / "config/shorts.json").read_text())["cover"].get("wait_processing_s", 600))
+    except (OSError, ValueError, KeyError):
+        return 600
+
+
+def set_cover(yt, vid, path, wait_s=600, step_s=20, sleep=time.sleep, run=None, media=None):
+    """Sets the cover once, after YouTube has finished processing the video, and never raises.
+
+    YouTube may ignore a cover set while the video is still processing, so this waits (up to wait_s) for
+    processingStatus "succeeded", calls thumbnails.set one time, and reads the video's thumbnails back. Whatever
+    goes wrong (still processing, a channel that may not set covers, the daily cover limit, a network error) the
+    answer is {"set": False, "why": ...}: the video upload is already done and is never repeated or held up by this."""
+    run = run or api_queue.run; path = Path(path); waited = 0; state = "unknown"
+    if not path.exists():
+        return {"set": False, "why": f"no cover file {path.name}", "waited_s": 0}
+    if path.stat().st_size > 2 * 1024 * 1024:
+        return {"set": False, "why": f"{path.name} is over the 2 MB the upload route accepts", "waited_s": 0}
+    try:
+        while True:
+            items = run(yt.videos().list(part="processingDetails", id=vid)).get("items", [])
+            state = (items[0].get("processingDetails") or {}).get("processingStatus", "unknown") if items else "unknown"
+            if state in ("succeeded", "failed", "terminated") or waited >= wait_s:
+                break
+            sleep(step_s); waited += step_s
+        if state != "succeeded":
+            return {"set": False, "why": f"YouTube had not finished processing the video after {waited} s (state: {state})", "waited_s": waited}
+        if media is None:
+            from googleapiclient.http import MediaFileUpload
+            media = MediaFileUpload(str(path))
+        run(yt.thumbnails().set(videoId=vid, media_body=media))
+        try:
+            back = run(yt.videos().list(part="snippet", id=vid)).get("items", [])
+            sizes = sorted((back[0]["snippet"].get("thumbnails") or {}).keys()) if back else []
+        except Exception:  # noqa: BLE001   reading back is extra; the cover is set
+            sizes = []
+        return {"set": True, "why": "", "waited_s": waited, "thumbnails": sizes}
+    except Exception as e:  # noqa: BLE001
+        return {"set": False, "why": str(e)[:300], "waited_s": waited}
 
 
 def add_to_playlist(yt, vid, name, description=""):
