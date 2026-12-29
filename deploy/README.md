@@ -109,8 +109,16 @@ Copy `deploy/crontab.example` to `deploy/crontab.local` and change the times and
 
 ## The posting queue and the YouTube sign-in
 
-`tools/short_queue.py` holds one finished Short per day in `queue/<date>/` and uploads it when cron runs
-`short_queue.py publish` (the posting hour). It writes the result into the calendar and never uploads a day twice.
+`tools/short_queue.py` holds one finished Short per day in `queue/<date>/`. It never uploads a day twice.
+
+**Going public by itself.** Once the owner's yes is on record, `short_queue.py schedule` (cron, every half hour)
+uploads the Short ahead of its day: private, with YouTube's own publish time set to the posting hour in the posting
+time zone (`config/shorts.json`, `posting`: `hour`, `tz`, `schedule_ahead`). YouTube makes it public at that moment;
+the server does not have to be awake for it. `short_queue.py confirm` (cron, a quarter past the hour) reads the video
+back: public is written as POSTED, anything else as one FAILED entry with YouTube's own answer. `short_queue.py
+publish` at the posting hour is the fallback for a yes that came too late for the timer. The calendar asks the owner
+for his yes and nothing else; an entry about pressing Public appears only when the automatic route failed.
+What a program cannot set: the "Related video" of a Short (Studio only).
 
 **YouTube sign-in (once, by the channel owner).** In Google Cloud Console: enable "YouTube Data API v3" and "YouTube
 Analytics API", set up the OAuth consent screen (External, yourself as test user), create an OAuth client ID of type
@@ -118,4 +126,4 @@ Analytics API", set up the OAuth consent screen (External, yourself as test user
 terminal connected to the server (it forwards the sign-in port to your browser):
 `.venv/bin/python tools/upload_youtube.py --auth-only --channel <your channel key>`.
 Uploads from a project that has not passed YouTube's API audit stay private: the calendar then says
-"WAITING FOR YOU: set to Public in Studio". Audit form: https://support.google.com/youtube/contact/yt_api_form
+"FAILED: uploaded but not public" (only for an upload made without a publish time; an upload timed ahead is published by YouTube itself). Audit form: https://support.google.com/youtube/contact/yt_api_form

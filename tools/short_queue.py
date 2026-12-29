@@ -7,6 +7,8 @@
   .venv/bin/python tools/short_queue.py approve --date <day> --words "<the owner's own words>"
   .venv/bin/python tools/short_queue.py move <from day> <to day>   a held Short goes to another day
   .venv/bin/python tools/short_queue.py publish [--date today] [--late]
+  .venv/bin/python tools/short_queue.py schedule                  upload every approved Short of a coming day now, timed for its slot
+  .venv/bin/python tools/short_queue.py confirm [--date today]    after the slot: is it really public? A failure goes in the calendar
 
 Posting days are config/shorts.json "posting" (days 0 = Monday, the hour, and "needs_approval").
 approve  records the owner's yes for THAT video file (its SHA-256). publish uploads only when the record matches the
@@ -27,9 +29,12 @@ publish  uploads that day's entry with tools/upload_youtube.py and writes POSTED
          The posting hour is the time cron runs this. --late is for a Short finished after the posting hour.
          An empty file queue/SKIP_<date> marks a day that is meant to have no Short.
          No YouTube sign-in on this machine, or an upload that fails: a WAITING FOR YOU calendar entry and exit 1.
-YouTube locks uploads from an API project that has not passed its audit to private. Until then every upload ends
-as "WAITING FOR YOU: set to Public in Studio" with the link; after the audit set "public_after_audit": true in
-config/shorts.json and the upload is made public by the API.
+Going public needs no person. With "schedule_ahead" (the default) an approved Short is uploaded as soon as cron's
+`schedule` sees the yes, private, with YouTube's own publish time set to the day's slot (the posting hour in "tz").
+YouTube then makes it public by itself; `confirm`, run by cron after the slot, reads the video back and writes
+POSTED (public) or a FAILED entry with what YouTube says. A yes that arrives too close to the slot (under
+"ahead_min_minutes") or after it is uploaded by `publish` and made public by the API where YouTube allows it.
+The owner is asked only for his yes: no entry asks him to press Public unless the automatic route failed.
 """
 import datetime as dt, hashlib, json, shutil, subprocess, sys
 from pathlib import Path
@@ -39,6 +44,8 @@ Q = ROOT / "queue"
 sys.path.insert(0, str(ROOT / "tools"))
 import calendar_sync  # noqa: E402
 import api_queue  # noqa: E402
+
+RUN = subprocess.run
 
 
 def channel():
@@ -51,7 +58,37 @@ def channel():
 
 def posting():
     c = json.loads((ROOT / "config/shorts.json").read_text()).get("posting") or {}
-    return {"days": c.get("days", [0, 1, 2, 3, 4, 5, 6]), "hour": c.get("hour", 18), "needs_approval": c.get("needs_approval", True)}
+    return {"days": c.get("days", [0, 1, 2, 3, 4, 5, 6]), "hour": c.get("hour", 18), "needs_approval": c.get("needs_approval", True),
+            "tz": c.get("tz", "America/Toronto"), "schedule_ahead": c.get("schedule_ahead", True), "ahead_min_minutes": c.get("ahead_min_minutes", 20)}
+
+
+def now():
+    return dt.datetime.now(dt.timezone.utc)
+
+
+def slot(d):
+    """The moment the day's Short goes public: the posting hour of that day in the posting time zone."""
+    from zoneinfo import ZoneInfo
+    p = posting()
+    return dt.datetime.combine(dt.date.fromisoformat(d), dt.time(p["hour"]), tzinfo=ZoneInfo(p["tz"]))
+
+
+def ahead(d):
+    """True when the day's slot is far enough away for YouTube's own publish time to be used."""
+    p = posting()
+    return bool(p["schedule_ahead"]) and slot(d) - now() > dt.timedelta(minutes=p["ahead_min_minutes"])
+
+
+def video_status(vid):
+    import upload_youtube
+    return upload_youtube.read_status(upload_youtube.service(channel()), vid)
+
+
+def same_moment(a, b):
+    try:
+        return abs((dt.datetime.fromisoformat(a.replace("Z", "+00:00")) - dt.datetime.fromisoformat(b.replace("Z", "+00:00"))).total_seconds()) < 90
+    except (AttributeError, ValueError):
+        return False
 
 
 def cover_rules():
@@ -177,7 +214,8 @@ def publish(d, late=False):
         sys.exit(f"nothing queued for {d}")
     meta = json.loads(mf.read_text())
     if (dst / "POSTED.json").exists():
-        print("already uploaded:", json.loads((dst / "POSTED.json").read_text()).get("url")); return
+        rec = json.loads((dst / "POSTED.json").read_text())
+        print("already uploaded:", rec.get("url"), f"(goes public by itself at {rec['publish_at']}; `confirm` checks it)" if rec.get("publish_at") and not rec.get("public") else ""); return
     if posting()["needs_approval"] and not approved(dst):
         note = meta.get("review_note") or ""
         if not (dst / "ASKED.json").exists():
@@ -188,13 +226,33 @@ def publish(d, late=False):
     if not tok.exists():
         calendar_sync.send("waiting", f"Short ready, not uploaded: {meta['title']}", desc=f"This server has no YouTube sign-in yet (deploy/README.md, 'YouTube sign-in').\nFiles: {dst}")
         sys.exit("no YouTube sign-in on this machine: the Short stays in the queue")
-    r = subprocess.run([sys.executable, str(ROOT / "tools/upload_youtube.py"), str(mf)] + (["--channel", ch] if ch else []), capture_output=True, text=True)
-    print(r.stdout[-1500:], r.stderr[-1500:])
+    at = slot(d).isoformat() if ahead(d) else None
     idf = dst / "upload_YOUTUBE_ID.txt"
-    if r.returncode or not idf.exists():
-        calendar_sync.send("waiting", f"upload failed: {meta['title']}", desc=(r.stderr or r.stdout)[-1500:] + f"\nFiles: {dst}")
+    if idf.exists():        # an earlier run got the video up and then stopped: never send the file a second time
+        print("an upload of this file already exists:", idf.read_text().strip()); r = None
+        at = (json.loads((dst / "upload_STATUS.json").read_text()).get("asked_publish_at") if (dst / "upload_STATUS.json").exists() else None)
+    else:
+        r = RUN([sys.executable, str(ROOT / "tools/upload_youtube.py"), str(mf)] + (["--channel", ch] if ch else []) + (["--publish-at", at] if at else []), capture_output=True, text=True)
+        print(r.stdout[-1500:], r.stderr[-1500:])
+    if not idf.exists():
+        calendar_sync.send("waiting", f"FAILED: the upload did not work: {meta['title']}", desc=(r.stderr or r.stdout)[-1500:] + f"\nFiles: {dst}")
         sys.exit("the upload failed")
     vid = idf.read_text().strip(); url = f"https://studio.youtube.com/video/{vid}/edit"; public = False
+    try:
+        kept = json.loads((dst / "upload_STATUS.json").read_text())
+    except (OSError, ValueError):
+        kept = {}
+    if at:
+        ok = kept.get("privacyStatus") == "private" and same_moment(kept.get("publishAt"), at)
+        cover = cover_note(dst, meta)
+        (dst / "POSTED.json").write_text(json.dumps({"id": vid, "url": url, "at": dt.datetime.now().isoformat(timespec="seconds"), "public": False, "late": late, "publish_at": at,
+                                                     "schedule_kept": ok, "youtube": kept, "cover_set": bool(meta.get("thumbnail")) and not cover}, indent=1))
+        notes = (cover + "\n" if cover else "") + meta.get("after_upload", "")
+        if ok:
+            calendar_sync.send("scheduled", meta["title"], when=at, link=url, desc="Uploaded and timed by the server. YouTube makes it public at this time by itself; nothing for you to do.\n" + notes)
+        else:
+            calendar_sync.send("waiting", f"FAILED: YouTube did not keep the publish time: {meta['title']}", link=url, desc=f"Uploaded as private, asked for {at}. YouTube answered: {json.dumps(kept)}\n" + notes)
+        print("uploaded:", url, f"timed for {at}" if ok else f"but YouTube did not keep the time {at}: {kept}"); return
     if json.loads((ROOT / "config/shorts.json").read_text()).get("public_after_audit"):
         try:
             sys.path.insert(0, str(ROOT / "tools")); import upload_youtube
@@ -207,8 +265,41 @@ def publish(d, late=False):
     if public:
         calendar_sync.send("posted", meta["title"], link=f"https://youtube.com/shorts/{vid}", desc=notes)
     else:
-        calendar_sync.send("waiting", f"set to Public in Studio: {meta['title']}", link=url, desc="Uploaded as private (YouTube keeps API uploads private until the project's audit).\n" + notes)
-    print("uploaded:", url, "public" if public else "private, waiting for the owner")
+        calendar_sync.send("waiting", f"FAILED: uploaded but not public: {meta['title']}", link=url, desc="The yes came too late for YouTube's own timer, and the server could not make the upload public. It is private in Studio.\n" + notes)
+    print("uploaded:", url, "public" if public else "private: the server could not make it public")
+
+
+def schedule():
+    """Every approved Short of today or a coming day whose slot is still ahead is uploaded now, timed for its slot."""
+    today = dt.datetime.now(slot(dt.date.today().isoformat()).tzinfo).date().isoformat(); done = 0
+    for e in entries():
+        if e.name >= today and not (e / "POSTED.json").exists() and not (Q / f"SKIP_{e.name}").exists() and approved(e) and ahead(e.name):
+            with api_queue.turn(f"timing the Short for {e.name}"):
+                publish(e.name)
+            done += 1
+    if not done:
+        print("nothing to time: no approved Short is waiting for a coming slot")
+
+
+def confirm(d):
+    """After the slot: read the video back. Public: POSTED in the calendar. Not public: one FAILED entry and exit 1."""
+    p = Q / d / "POSTED.json"
+    if not p.exists():
+        print(f"nothing uploaded for {d}"); return
+    rec = json.loads(p.read_text()); meta = json.loads((Q / d / "upload.json").read_text())
+    if rec.get("public"):
+        print("public:", rec.get("url")); return
+    if rec.get("publish_at") and now() < dt.datetime.fromisoformat(rec["publish_at"]):
+        print("not due yet: goes public at", rec["publish_at"]); return
+    st = video_status(rec["id"]); rec["youtube"] = st; rec["checked_at"] = dt.datetime.now().isoformat(timespec="seconds")
+    if st.get("privacyStatus") == "public":
+        rec["public"] = True; p.write_text(json.dumps(rec, indent=1))
+        calendar_sync.send("posted", meta["title"], link=f"https://youtube.com/shorts/{rec['id']}", desc="Public. Checked by the server after its time.")
+        print("public:", f"https://youtube.com/shorts/{rec['id']}"); return
+    first = not rec.get("failed_noted"); rec["failed_noted"] = rec.get("failed_noted") or rec["checked_at"]; p.write_text(json.dumps(rec, indent=1))
+    if first:
+        calendar_sync.send("waiting", f"FAILED: the Short did not go public at its time: {meta['title']}", link=rec.get("url"), desc=f"It was timed for {rec.get('publish_at')}. YouTube says: {json.dumps(st)}")
+    sys.exit(f"not public yet: {st}")
 
 
 if __name__ == "__main__":
@@ -225,6 +316,10 @@ if __name__ == "__main__":
         approve(day(a), a[a.index("--words") + 1], a[a.index("--by") + 1] if "--by" in a else "owner")
     elif a[:1] == ["move"] and len(a) == 3:
         move(dt.date.fromisoformat(a[1]).isoformat(), dt.date.fromisoformat(a[2]).isoformat())
+    elif a[:1] == ["schedule"]:
+        schedule()
+    elif a[:1] == ["confirm"]:
+        confirm(day(a))
     elif a[:1] == ["publish"]:
         with api_queue.turn(f"posting the Short for {day(a)}"):     # the upload and its calendar entry go in one turn
             publish(day(a), "--late" in a)

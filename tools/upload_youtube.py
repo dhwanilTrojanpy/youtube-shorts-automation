@@ -93,6 +93,10 @@ def upload(a, m, meta_path, out):
         if st:
             print(f"upload {int(st.progress()*100)}%")
     vid = resp["id"]; print("Uploaded (private):", "https://youtu.be/" + vid)
+    (out / (meta_path.stem + "_YOUTUBE_ID.txt")).write_text(vid)      # written first: whatever fails below, this file is never uploaded twice
+    kept = read_status(yt, vid); kept["asked_publish_at"] = a.publish_at
+    (out / (meta_path.stem + "_STATUS.json")).write_text(json.dumps(kept, indent=1))
+    print("YouTube says:", kept.get("privacyStatus"), "publishAt", kept.get("publishAt"))
     if m.get("thumbnail"):
         cover = set_cover(yt, vid, out / m["thumbnail"], wait_s=cover_wait())
         (out / (meta_path.stem + "_COVER.json")).write_text(json.dumps(cover, indent=1))
@@ -107,7 +111,16 @@ def upload(a, m, meta_path, out):
             add_to_playlist(yt, vid, m["playlist"], m.get("playlist_description", ""))
         except Exception as e:
             print("Playlist not updated:", e)
-    (out / (meta_path.stem + "_YOUTUBE_ID.txt")).write_text(vid)
+
+
+def read_status(yt, vid, run=None):
+    """What YouTube holds for the video now: privacyStatus, publishAt, uploadStatus and any refusal. Never raises."""
+    try:
+        items = (run or api_queue.run)(yt.videos().list(part="status", id=vid)).get("items", [])
+        st = items[0].get("status", {}) if items else {}
+        return {k: st.get(k) for k in ("privacyStatus", "publishAt", "uploadStatus", "rejectionReason", "failureReason", "selfDeclaredMadeForKids", "madeForKids", "containsSyntheticMedia") if st.get(k) is not None}
+    except Exception as e:  # noqa: BLE001
+        return {"error": str(e)[:300]}
 
 
 def cover_wait():
