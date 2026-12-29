@@ -7,7 +7,7 @@ it only by email, and you decide only by replying to email.
 |---|---|
 | `run_job.sh` | Wraps every scheduled job: one copy at a time, a log per day, a time limit, and an email with the last 80 log lines if the job fails |
 | `approval.py` | Emails you when a finished Short is ready, and reads your reply (APPROVE / CHANGES / REJECT) |
-| `run_agent.sh` | Starts one unattended Claude Code run with `AGENT_BRIEF.md` |
+| `run_agent.sh` | Starts one unattended Claude Code run with `AGENT_BRIEF.md` If Claude's usage limit stops a run, it waits 30 minutes and tries again, up to 3 times (`RETRY_WAIT_MIN`) |
 | `AGENT_BRIEF.md` | What the unattended run does, and the points where it must email you and stop |
 | `health_check.sh` | Daily: disk space, Claude sign-in still working, alerts that could not be sent |
 | `crontab.example`, `install_cron.sh` | The schedule, and the command that installs it |
