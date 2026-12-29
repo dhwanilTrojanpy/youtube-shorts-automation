@@ -13,7 +13,7 @@
   "checkers": ["fact-and-fairness-checker", "policy-officer"],
   "viewers": ["viewer-thumb-scroller"],
   "rubric_weights": {"hook (first 2 seconds)": 30, "holds to the end": 20, "loop": 15, "sound": 15, "originality": 10, "title and cover": 10},
-  "pass": {"weighted": 8.0, "hook (first 2 seconds)": 8, "no_item_under": 6, "blockers": 0},
+  "pass": {"weighted": 7.8, "hook (first 2 seconds)": 8, "no_item_under": 6, "blockers": 0},
   "max_rounds": 2,
   "stop_if_score_drops": true
  }

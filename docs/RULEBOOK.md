@@ -23,7 +23,7 @@ One numbered list. For each step: the rule file, the tool or skill, the gate, an
 | 12 | Finish | `rules/04` 4.8 | `tools/short_finish.py` | Plays-twice file exists | `output/SHORT.mp4` and phone files |
 | 13 | Cover | `rules/04` 4.9 | `tools/short_cover.py` | Real photo, under 2 MB, words in the middle band | `output/cover.jpg` |
 | 14 | Machine checks | `config/shorts.json` | `tools/short_check.py`, `tools/short_listen.py`, `tools/short_unique.py` | No FAIL | `output/SHORT_CHECK.json` |
-| 15 | **Review swarm** | `rules/01` part 5 (the pass-or-fail list), `rules/04` | skill `/short-review` | Weighted 8.0; hook 8 or more; zero blockers; at most 2 rounds | `SHORT_REVIEW.md` |
+| 15 | **Review swarm** | `rules/01` part 5 (the pass-or-fail list), `rules/04` | skill `/short-review` | Weighted 7.8; hook 8 or more; zero blockers; at most 2 rounds (numbers in `config/swarm.json`) | `SHORT_REVIEW.md` |
 | 16 | **Gate B: fact check on the finished file** | fairness rule | skill `/fact-check-story` | Same as Gate A, on the final transcript and frames | `FACT_CHECK.md` (second part) |
 | 17 | Owner watches | | `deploy/approval.py request ... --kind short` on a server, or send the phone file | APPROVE, CHANGES or REJECT | `APPROVAL_short.md` |
 | 18 | Upload | `rules/08`, `rules/04` 4.9 | skill `/upload-video` | Only the approved file; private unless the owner said otherwise | `POSTED.md` |

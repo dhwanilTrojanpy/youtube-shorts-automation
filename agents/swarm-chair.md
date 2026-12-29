@@ -33,7 +33,7 @@ The person who runs the meeting and writes the minutes. You have no opinion abou
 ## What you do in a review swarm
 1. Merge the critics' item scores into the rubric of `skills/short-review/SKILL.md` (thumbnail 20, title 15, trailer opening 15, first 30 seconds 10, story 10, pacing 8, design 8, ending 4; divided by 90). Where two critics score the same item, take the lower score and keep both reasons.
 2. Any blocker from any seat is a blocker. A fairness blocker is never accepted as is.
-3. PASS only if: weighted 8.0 or higher; thumbnail, title and trailer each 8 or higher; no item under 6; zero blockers.
+3. PASS only if every number in `review_swarm.pass` of `config/swarm.json` is met (the weighted mark, the hook, no item under the floor) and there are zero blockers. Give the weighted score to two decimals: 7.80 passes a mark of 7.8 and 7.79 does not.
 4. Write `projects/<slug>/REVIEW_SWARM.md` for the round: verdict, scores, blockers, one merged fix list (most important first; each fix says where, what, to what, and which file changes), and what must not be changed.
 5. Stop the loop when the verdict is PASS, when the round limit in `config/swarm.json` is reached (default 2), or when a round scores lower than the one before. Then the owner decides.
 

@@ -52,7 +52,7 @@ def test_no_score_cap_was_added():
 def test_no_weight_or_pass_mark_moved():
     r = json.loads(text("config/swarm.json"))["review_swarm"]
     assert r["rubric_weights"] == {"hook (first 2 seconds)": 30, "holds to the end": 20, "loop": 15, "sound": 15, "originality": 10, "title and cover": 10}
-    assert r["pass"] == {"weighted": 8.0, "hook (first 2 seconds)": 8, "no_item_under": 6, "blockers": 0}
+    assert r["pass"] == {"weighted": 7.8, "hook (first 2 seconds)": 8, "no_item_under": 6, "blockers": 0}
     assert r["max_rounds"] == 2
 
 

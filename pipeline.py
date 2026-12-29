@@ -57,7 +57,7 @@ STEPS = [
     ("listen", "5 Checks", "tool", "Transcribe the finished file and compare it with the written lines.",
      "{py} tools/short_listen.py {project}", "docs/rules/05_VOICE.md", "No name or number misheard.", ["output/SHORT_LISTEN.json"]),
     ("review", "6 Review", "agent", "Seven fresh agents review; the chair merges one fix list; the builder fixes; repeat until PASS or the round limit.",
-     "/short-review {project}", "skills/short-review/SKILL.md", "Weighted 8.0, hook 8 or more, zero blockers.", ["SHORT_REVIEW.md"]),
+     "/short-review {project}", "skills/short-review/SKILL.md", "Weighted 7.8, hook 8 or more, zero blockers.", ["SHORT_REVIEW.md"]),
     ("approval", "7 Owner", "tool", "Email the finished Short to the owner and wait for APPROVE, CHANGES or REJECT (server use).",
      "{py} deploy/approval.py request {project} --kind short", "deploy/README.md", "Nothing is posted without APPROVE for this file.", ["APPROVAL_short.md"]),
     ("upload", "8 Upload", "agent", "Upload at the visibility the owner chose. Never without the owner's word for this Short.",

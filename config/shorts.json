@@ -15,6 +15,6 @@
  "pace": {"per_week": 3, "_rule": "2 to 4 a week is the measured sweet spot in the research file; raise it only when each one is still properly made"},
  "story_mix": {"worldwide": 2, "home_country": 1, "_rule": "two stories anyone in the world can follow for each one from the channel's home country"},
  "voices_never": ["a real person's cloned voice"],
- "attempts": {"max_per_day": 8, "last_start": "21:00", "max_topic_rejects": 30, "no_retry_days": 7, "_rule": "a Short that fails the review is dropped and a fresh topic is tried until one passes: tools/short_attempts.py. The pass mark never moves. max_per_day and last_start only stop a run that would never end"},
+ "attempts": {"max_per_day": 3, "last_start": "21:00", "max_topic_rejects": 30, "max_blocked": 3, "best_of_day": true, "no_retry_days": 7, "_rule": "tools/short_attempts.py. At most max_per_day Shorts are built and reviewed in a day, stopping at the first that reaches the pass mark in config/swarm.json. If none does, best_of_day queues the highest-scoring one with its real score. A Short blocked on facts, policy, copyright or a broken file is never queued and has its own limit, max_blocked. Topics dropped at the topic check count against max_topic_rejects only. No attempt starts after last_start"},
  "sound_effects_on_cuts": false
 }

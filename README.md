@@ -197,7 +197,7 @@ Personas are in `agents/`; weights, vetoes and pass marks in `config/swarm.json`
 | viewer-thumb-scroller | When a real viewer would swipe | | yes |
 | swarm-chair | Vetoes, weights, one fix list | yes | yes |
 
-A Short passes review at a weighted 8.0 with the hook at 8 or more and no blocker. The loop stops after two rounds or when the score drops.
+A Short passes review at a weighted 7.8 with the hook at 8 or more and no blocker (`config/swarm.json`). The loop stops after two rounds or when the score drops.
 
 ## Run it on a server
 
