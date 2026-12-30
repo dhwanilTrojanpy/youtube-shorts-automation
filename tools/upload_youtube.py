@@ -67,7 +67,37 @@ def main():
         upload(a, m, meta_path, out)
 
 
+def approved(video):
+    """(the owner's approval record for exactly this file or None, the file's SHA-256).
+
+    A record is an APPROVED.json in queue/<date>/ or projects/<slug>/ of this repo with "sha256" equal to the file's
+    and the owner's own "words". It is looked up by the file's content, never by the folder the upload was started
+    from, so a trial copy or a script in another folder cannot upload a file nobody approved. There is no way round it."""
+    import hashlib
+    h = hashlib.sha256()
+    with open(video, "rb") as f:
+        for part in iter(lambda: f.read(1 << 20), b""):
+            h.update(part)
+    digest = h.hexdigest()
+    for base in ("queue", "projects"):
+        for rec in sorted((ROOT / base).glob("*/APPROVED.json")):
+            try:
+                r = json.loads(rec.read_text())
+            except (OSError, ValueError):
+                continue
+            if isinstance(r, dict) and str(r.get("sha256", "")).lower() == digest and str(r.get("words", "")).strip():
+                return {**r, "record": str(rec)}, digest
+    return None, digest
+
+
 def upload(a, m, meta_path, out):
+    rec, digest = approved(out / m["video_file"])
+    if not rec:
+        sys.exit(f"REFUSED: nothing was uploaded. No approval record holds this exact file (SHA-256 {digest}). "
+                 "An upload needs APPROVED.json in queue/<date>/ or projects/<slug>/ with the owner's own words and this "
+                 "hash, written by the person who relays his yes. To let him watch a video first, give him the file "
+                 "(a phone-size copy) instead of uploading it.")
+    print("approved:", rec["record"])
     from googleapiclient.http import MediaFileUpload
     yt = service(a.channel or m.get("channel"))
     status = {"privacyStatus": "private", "selfDeclaredMadeForKids": False,

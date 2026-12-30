@@ -242,7 +242,8 @@ A Short passes review at a weighted 7.8 with the hook at 8 or more and no blocke
 | `short_check.py`, `short_listen.py` | Machine checks and a final listen by speech-to-text |
 | `music.py` | Music library with licence lines |
 | `policy_watch.py` | Watches YouTube's policy pages for changes |
-| `upload_youtube.py` | Upload through the YouTube API with your own sign-in |
+| `upload_youtube.py` | Upload through the YouTube API with your own sign-in. It refuses any file that has no approval record: an `APPROVED.json` in `queue/<date>/` or `projects/<slug>/` with the file's SHA-256 and the owner's words. The file is looked up by its content, so a copy in another folder cannot get round it, and no option skips it |
+| `approval_audit.py` | Daily check: lists every video on the channel that has no matching approval record, with a calendar entry if one is found |
 | `short_queue.py` | The posting queue. Posting days and hour are in `config/shorts.json` (`posting`). A Short is uploaded only when the owner's yes is on record for that exact file (`short_queue.py approve --date <day> --words "..."`, matched by SHA-256): a rebuilt file needs a new yes, and without one the Short stays in the queue with one request in the calendar. `next` names the next free posting day, `move` takes a held Short to another day. **Going public needs no person:** `schedule` (cron, every half hour) uploads an approved Short ahead of its day, private, with YouTube's own publish time set to the posting hour (`tz`, `schedule_ahead`); `confirm` (cron, after the hour) reads the video back and writes POSTED, or a FAILED entry with what YouTube says. The owner is asked only for his yes |
 | `supervisor.py`, `notify.py` | One heavy job at a time; email alerts |
 

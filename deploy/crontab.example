@@ -29,3 +29,5 @@ R=__ROOT__
 # 0 18 * * 1,3,6 $R/deploy/run_job.sh short-publish --timeout 1 -- $R/.venv/bin/python $R/tools/short_queue.py publish
 # */30 * * * * $R/.venv/bin/python $R/tools/short_queue.py schedule >> $R/logs/cron/short-schedule.log 2>&1
 # 15 18 * * 1,3,6 $R/deploy/run_job.sh short-public-check --timeout 1 -- $R/.venv/bin/python $R/tools/short_queue.py confirm
+# every day: any video on the channel without an approval record is reported
+# 45 8 * * *    $R/deploy/run_job.sh approval-audit --timeout 1 -- $R/.venv/bin/python $R/tools/approval_audit.py
