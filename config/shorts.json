@@ -80,7 +80,7 @@
   "_rule": "two stories anyone in the world can follow for each one from the channel's home country"
  },
  "voices_never": [
-  "a real person's cloned voice"
+  "a cloned or imitated voice of any real person other than the channel owner (the owner's own voice copy is used only with their written permission, kept in a private file)"
  ],
  "attempts": {
   "max_per_day": 3,

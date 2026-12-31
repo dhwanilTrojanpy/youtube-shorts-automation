@@ -222,6 +222,18 @@ def narrate(scenes, out_wav, voice="bm_george", speed=1.0, sentence_gap=0.28, sc
 ENGINE_SPELLING = {}  # add a name after testing it by speech-to-text
 
 
+def owner_voice():
+    """The channel owner's own voice copy, or None. It exists only where config/owner_voice.local.json (never in git)
+    names the voice id (cb:owner_*), holds the owner's written permission and names the reader command that makes it.
+    No other real person's voice is ever used."""
+    p = ROOT / "config/owner_voice.local.json"
+    if not p.exists():
+        return None
+    c = json.loads(p.read_text())
+    ok = str(c.get("voice", "")).startswith("cb:owner_") and str(c.get("permission", "")).strip()
+    return c if ok else None
+
+
 def engine_text(text, voice):
     if not str(voice).startswith("cb:nc_"):
         return text
@@ -316,6 +328,9 @@ def sheet_parts(scenes, flat, voice, parts_dir, align=True, log=print, progress=
         if not ok and not (parts_dir / f"raw_{raw}.wav").exists():
             need.setdefault(raw, k)
     total, reused = len(flat), sum(fin_ok)
+    if str(voice).startswith("cb:owner_") and need:
+        # the owner's voice copy is made by its own checked reader (tools/short_voice.py calls it); the plain engine never stands in for it
+        raise RuntimeError(f"[owner voice] {len(need)} line(s) are not read yet in the owner's voice: \"{flat[next(iter(need.values()))][1][:80]}\"")
     t0 = time.time()
     state = {"sentences": total, "reused": reused, "to_speak": len(need), "spoken": 0, "retries": 0, "status": "speaking" if need else "assembling"}
 

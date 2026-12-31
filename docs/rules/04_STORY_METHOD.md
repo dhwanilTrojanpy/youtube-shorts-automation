@@ -105,7 +105,7 @@ Each Short has **one made object** that opens: a folded strip of paper, a crate,
 
 ## 4.7 Voice
 
-One soft, made-up narrator for the channel (`config/channels/<channel>.json`, `voice`). Never a real person's cloned voice. Recorded line by line and read back by speech-to-text (`tools/short_voice.py`). The owner picks between short takes when a name is doubtful.
+One narrator for the channel (`config/channels/<channel>.json`, `voice`): a soft, made-up voice, or the channel owner's own voice copy (`cb:owner_*`), which exists only where the private file `config/owner_voice.local.json` holds the owner's written permission and names the reader that makes it. Never any other real person's cloned voice, and never one voice quietly in place of the other: if the owner's voice cannot be made, the run stops and the owner is told. Recorded line by line and read back by speech-to-text (`tools/short_voice.py`). The owner picks between short takes when a name is doubtful.
 
 ## 4.8 Sound and the loop
 
@@ -120,7 +120,7 @@ One soft, made-up narrator for the channel (`config/channels/<channel>.json`, `v
 |---|---|
 | Title | Person or thing plus the surprising fact, without the answer. 70 characters or fewer. Search YouTube for it first; change it if a Short already has it. |
 | Title, what our numbers hint | Build it on one person, one decision or one sum of money, with the answer held back. **Weak evidence:** the four most-viewed Shorts to 28 December 2026 had this shape, but they were also the winners of same-minute batches, which could explain the gap alone. A preference, not a gate. |
-| Description | Two sentences that tell the story, then "What the record shows", then which pictures are drawings or reconstructions, then SOURCES with links and dates, then the synthetic-voice line. |
+| Description | Two sentences that tell the story, then "What the record shows", then which pictures are drawings or reconstructions, then SOURCES with links and dates, then the voice line (a made-up voice: that it is synthetic and nobody's voice; the owner's voice copy: "The narrator is an AI version of the channel owner's own voice, made with their permission.", no name). |
 | Hashtags | 0 to 3, only the real event or subject. |
 | Cover | Three ideas that differ, one picked by a fresh reviewer at small size, and a check that must pass before the Short is queued (`tools/short_cover.py make`, `pick`, `check`). 9:16, 2160 x 3840, JPG under 2 MB so the upload route accepts it. One real, licensed picture with one clear subject shown large. Two to four big words that raise a question the video answers. Words and subject sit between 8% and 75% of the height and 6% in from the sides: the title is printed over the bottom quarter and the tile can be cropped. Nothing the story does not say; a drawing is labelled. Layout, picture and first word differ from the last covers. |
 | Where a cover is seen | Search results, Shorts shelves and the channel's Shorts tab. Not the swipe feed, where the video itself plays. So a cover earns the tap from a list, and the first frame earns the stay in the feed. |

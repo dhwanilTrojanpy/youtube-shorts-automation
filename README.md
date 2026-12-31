@@ -236,6 +236,7 @@ A Short passes review at a weighted 7.8 with the hook at 8 or more and no blocke
 | `short_unique.py` | Different from your last Shorts; title not crowded on YouTube |
 | `capture_page.py`, `media.py`, `footage.py`, `polite_fetch.py` | Collect pages, pictures and clips with their licence, slowly |
 | `short_voice.py`, `short_assemble.py` | Record line by line with a read-back; build the word clock |
+| `config/owner_voice.local.json` (private, never in git) | Optional: the channel owner's own voice copy. Holds the voice id (`cb:owner_*`), the owner's written permission and the reader command that makes each line. Without it only made-up voices work; `tests/test_owner_voice.py` |
 | `short_mix.py` | Voice and music only; seamless loop; about -14.5 LUFS |
 | `short_finish.py` | Upload file, phone file, plays-twice file, first frame, contact sheet |
 | `short_cover.py` | Three 9:16 cover ideas from real photos (`make`), the reviewer's choice (`pick`) and the pass-or-fail list (`check`): readable at phone size, inside the safe area, true to the story, licence recorded, not like the last covers |

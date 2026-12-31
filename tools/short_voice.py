@@ -26,6 +26,26 @@ def channel_voice():
         return None
 
 
+def owner_lines(here, lines, which, voice, own, parts):
+    """The owner's own voice copy: the private reader named in config/owner_voice.local.json reads every line that has no
+    take yet (it speaks, converts, transcribes the result and takes a line again when a word is heard wrong), and each
+    finished take is placed where the usual voice step expects a spoken line. The plain engine is never used."""
+    import hashlib, subprocess, tts
+    key = lambda t: tts.part_keys(t, voice, 0.4, 0.5, 1.0, True)
+    todo = [lines[i]["say"] for i in which if not (parts / f"p_{key(lines[i]['say'])[1]}.json").exists()]
+    if not todo:
+        return
+    work = here / "voice_owner"; work.mkdir(exist_ok=True)
+    (work / "lines.json").write_text(json.dumps(todo, ensure_ascii=False))
+    r = subprocess.run([own["reader"], str(work / "lines.json"), str(work)], capture_output=True, text=True)
+    print(r.stdout[-6000:], flush=True)
+    for t in todo:
+        f = work / "done" / f"s_{hashlib.md5(t.encode()).hexdigest()[:12]}.wav"
+        if not f.exists():
+            sys.exit(f"[owner voice] the reader gave no take for: \"{t[:80]}\". {r.stderr[-400:]} Tell the owner; do not use another voice in its place.")
+        tts._save_atomic(parts / f"raw_{key(t)[0]}.wav", tts._read_part(f))
+
+
 def main():
     a = sys.argv[1:]
     voice = a.pop(a.index("--voice") + 1) if "--voice" in a else channel_voice()
@@ -38,6 +58,11 @@ def main():
     from faster_whisper import WhisperModel
     parts = here / "voice_parts"; parts.mkdir(exist_ok=True)
     stt = WhisperModel("small.en", compute_type="int8")
+    own = tts.owner_voice()
+    if str(voice).startswith("cb:owner_"):
+        if not (own and own["voice"] == voice and own.get("reader")):
+            sys.exit("This voice is the owner's own voice copy, and it is not set up on this machine (config/owner_voice.local.json: voice, permission, reader). Tell the owner; do not use another voice in its place.")
+        owner_lines(here, lines, [int(x) for x in a[1:]] or range(len(lines)), voice, own, parts)
     for i in ([int(x) for x in a[1:]] or range(len(lines))):
         t = lines[i]["say"]
         tts.sheet_parts([{"narration": t, "exaggeration": 0.4, "cfg_weight": 0.5, "pace": 1.0}], [(0, t)], voice, parts, align=True, log=lambda *x: None)

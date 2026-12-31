@@ -49,3 +49,4 @@ queue/
 deploy/*.local
 deploy/*.local.md
 config/approval_audit.local.json
+config/owner_voice.local.json
