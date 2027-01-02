@@ -218,6 +218,7 @@ A Short passes review at a weighted 7.8 with the hook at 8 or more and no blocke
 | File | What it holds |
 |---|---|
 | [docs/RULEBOOK.md](docs/RULEBOOK.md) | The numbered procedure and the standing rules |
+| [docs/LEARNINGS.md](docs/LEARNINGS.md) | Dated lessons from research, reviews and the first numbers: what was learned, the evidence, what it changed |
 | [00_YOUTUBE_PLATFORM_RULES.md](docs/rules/00_YOUTUBE_PLATFORM_RULES.md) | YouTube's rules by department. Beats everything else |
 | [01_HOW_SHORTS_SPREAD.md](docs/rules/01_HOW_SHORTS_SPREAD.md) | The feed, the 2026 originality change, view counting, signals, monetization checklist, sources |
 | [02_WHAT_WINS_NOW.md](docs/rules/02_WHAT_WINS_NOW.md) | A dated scan of winning and weak Shorts and what each group shares |
