@@ -8,6 +8,9 @@ Nothing here names a video, a topic or a channel.
 
 ## 2027-01-01
 
+- **Public domain in one country is not public domain everywhere.** A film that is free in the United States can be
+  protected elsewhere for 70 years after its maker's death. One topic was dropped for this reason. Evidence: medium.
+  Practice: check rights outside the United States before picking an old film, and say plainly where a work is free.
 - **When two review seats score the same item, the lower score counts.** Averaging gave 7.83 where the rule gives
   7.79, which is the difference between a pass and no pass at a mark of 7.8. Evidence: strong.
 - **The look-alike search returns nothing for long queries.** Use two to four words. An empty table is not proof
