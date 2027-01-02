@@ -8,6 +8,8 @@ Nothing here names a video, a topic or a channel.
 
 ## 2026-12-31
 
+- **One originality check is not enough.** The look-alike tool showed no rival for a story that a plain search on
+  YouTube found at once. Evidence: weak, one case. Practice: run both before choosing a topic.
 - **Read a video's age before calling it a trend.** A very large view count on a week-old Short is probably a trend
   that is already fading (a guess); Shorts under four days old with fast growth are the better signal.
 
