@@ -8,6 +8,8 @@ Nothing here names a video, a topic or a channel.
 
 ## 2026-12-29
 
+- **A Short needs a cover people stop for.** Changed: every Short gets three cover ideas, a reviewer's pick and a
+  cover check before it is queued.
 - **The pace is three Shorts a week, not one a day.** Changed: up to three attempts a day, a pass mark
   of 7.8, and if none passes, the best of the three goes to the owner, who decides. Evidence for the pace itself:
   none yet; it is a choice, not a finding.
