@@ -8,6 +8,8 @@ Nothing here names a video, a topic or a channel.
 
 ## 2026-12-29
 
+- **Topics dropped before the voice was made mostly failed on "would you share it" and "would you swipe".** The usual
+  reason: the subject was little known, or that side of it had already been told. Evidence: weak, one day.
 - **An approved Short is uploaded ahead with a publish time** and checked after its hour, so posting does not depend
   on a job running at that minute.
 
