@@ -6,6 +6,11 @@ was learned, the evidence behind it, and what it changed. Evidence is graded: **
 
 Nothing here names a video, a topic or a channel.
 
+## 2026-12-29
+
+- **An approved Short is uploaded ahead with a publish time** and checked after its hour, so posting does not depend
+  on a job running at that minute.
+
 ## Open tests (not rules)
 
 - Open on the strangest picture with the surprise already said, then ask a new question straight away. First numbers
