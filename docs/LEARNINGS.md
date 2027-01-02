@@ -6,6 +6,11 @@ was learned, the evidence behind it, and what it changed. Evidence is graded: **
 
 Nothing here names a video, a topic or a channel.
 
+## 2027-01-01
+
+- **Test a name a listener may mishear inside its phrase, not alone.** The same word failed the listening check
+  after "an" and passed after "is an". Evidence: weak.
+
 ## 2026-12-31
 
 - **One originality check is not enough.** The look-alike tool showed no rival for a story that a plain search on
