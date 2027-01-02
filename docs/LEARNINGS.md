@@ -6,6 +6,11 @@ was learned, the evidence behind it, and what it changed. Evidence is graded: **
 
 Nothing here names a video, a topic or a channel.
 
+## 2026-12-30
+
+- **No upload without an approval record for the exact file.** Changed: the uploader refuses any file without one,
+  and a daily check lists unapproved videos.
+
 ## 2026-12-29
 
 - **A Short needs a cover people stop for.** Changed: every Short gets three cover ideas, a reviewer's pick and a
