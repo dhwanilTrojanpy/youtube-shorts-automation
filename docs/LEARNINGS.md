@@ -8,6 +8,9 @@ Nothing here names a video, a topic or a channel.
 
 ## 2026-12-29
 
+- **The pace is three Shorts a week, not one a day.** Changed: up to three attempts a day, a pass mark
+  of 7.8, and if none passes, the best of the three goes to the owner, who decides. Evidence for the pace itself:
+  none yet; it is a choice, not a finding.
 - **Topics dropped before the voice was made mostly failed on "would you share it" and "would you swipe".** The usual
   reason: the subject was little known, or that side of it had already been told. Evidence: weak, one day.
 - **An approved Short is uploaded ahead with a publish time** and checked after its hour, so posting does not depend
