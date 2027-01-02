@@ -127,3 +127,14 @@ terminal connected to the server (it forwards the sign-in port to your browser):
 `.venv/bin/python tools/upload_youtube.py --auth-only --channel <your channel key>`.
 Uploads from a project that has not passed YouTube's API audit stay private: the calendar then says
 "FAILED: uploaded but not public" (only for an upload made without a publish time; an upload timed ahead is published by YouTube itself). Audit form: https://support.google.com/youtube/contact/yt_api_form
+
+## Up to date before every run, and lessons after it
+
+- `deploy/pull_first.sh` runs at the start of every job that `run_job.sh` starts. It fetches this repo from GitHub
+  and fast-forwards to it, but only when no other job is running here, only after the new code has compiled and
+  passed the tests in a scratch copy, and never over local work. If GitHub cannot be reached, or the new code fails
+  its check, the job runs on the last good local version. One line per run goes to `logs/cron/pull_first.log`.
+- `docs/LEARNINGS.md` is read by the agent at the start of each run and added to at the end, when there is a real
+  lesson (`deploy/AGENT_BRIEF.md`, "The lessons file").
+- `deploy/after_job.local` is your own optional script (git ignores it). `run_job.sh` runs it after each job with the
+  job's name and exit code. Use it, for example, to commit the day's new lessons.
