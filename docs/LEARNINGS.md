@@ -6,6 +6,12 @@ was learned, the evidence behind it, and what it changed. Evidence is graded: **
 
 Nothing here names a video, a topic or a channel.
 
+## 2027-01-02
+
+- **Open the first press release and the photo captions, not only the summary pages.** For one topic they held two
+  dated documents and a broken promise that the summaries left out, which gave the story its ending. Evidence: weak
+  (one topic, not yet made or scored). Practice: before ranking a lead, read the oldest official page about it.
+
 ## 2027-01-01
 
 - **Sound alone can cost a Short its pass.** Three Shorts made on one day all missed the mark on sound (scores 6, 4
