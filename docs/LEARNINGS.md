@@ -8,6 +8,8 @@ Nothing here names a video, a topic or a channel.
 
 ## 2027-01-01
 
+- **A closing recap is marked down, and so is a plain background line at seconds 5 to 10.** Putting a new odd fact
+  there raised the "viewer holds" score from 7.2 to 7.8. Evidence: weak.
 - **Public domain in one country is not public domain everywhere.** A film that is free in the United States can be
   protected elsewhere for 70 years after its maker's death. One topic was dropped for this reason. Evidence: medium.
   Practice: check rights outside the United States before picking an old film, and say plainly where a work is free.
