@@ -8,6 +8,10 @@ Nothing here names a video, a topic or a channel.
 
 ## 2027-01-01
 
+- **Sound alone can cost a Short its pass.** Three Shorts made on one day all missed the mark on sound (scores 6, 4
+  and 5.5): a lone tick in a pause, pauses muted to digital silence so the room noise is heard coming back, and music
+  too quiet for a phone. Evidence: medium. Practice: scan the voice for lone ticks before review, never mute a pause
+  to full silence, and listen for the music at phone level.
 - **Well-known trivia scores 7.0 to 7.8 for originality, never more.** What would lift it is a document or a
   first-hand account that the trivia pages do not have. Evidence: weak (one day, reviewers' scores).
 - **A closing recap is marked down, and so is a plain background line at seconds 5 to 10.** Putting a new odd fact
