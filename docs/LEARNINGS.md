@@ -8,6 +8,8 @@ Nothing here names a video, a topic or a channel.
 
 ## 2027-01-01
 
+- **When two review seats score the same item, the lower score counts.** Averaging gave 7.83 where the rule gives
+  7.79, which is the difference between a pass and no pass at a mark of 7.8. Evidence: strong.
 - **The look-alike search returns nothing for long queries.** Use two to four words. An empty table is not proof
   that nobody has told the story. Evidence: medium.
 - **Test a name a listener may mishear inside its phrase, not alone.** The same word failed the listening check
