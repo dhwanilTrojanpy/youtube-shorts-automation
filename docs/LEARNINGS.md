@@ -8,5 +8,8 @@ Nothing here names a video, a topic or a channel.
 
 ## Open tests (not rules)
 
+- Open on the strangest picture with the surprise already said, then ask a new question straight away. First numbers
+  suggest that saying the surprise first with nothing after it loses viewers between second 5 and 10. Too few Shorts
+  to tell.
 - Name the trend in the first three seconds. In one Short the trend word came at second 21, when most viewers had
   left.
