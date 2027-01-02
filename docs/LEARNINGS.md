@@ -6,6 +6,11 @@ was learned, the evidence behind it, and what it changed. Evidence is graded: **
 
 Nothing here names a video, a topic or a channel.
 
+## 2026-12-31
+
+- **Read a video's age before calling it a trend.** A very large view count on a week-old Short is probably a trend
+  that is already fading (a guess); Shorts under four days old with fast growth are the better signal.
+
 ## 2026-12-30
 
 - **"Holds to the end" was the weakest seat in three reviewed Shorts in a row** (6 to 8.5). The causes: a middle made
