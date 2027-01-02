@@ -8,6 +8,9 @@ Nothing here names a video, a topic or a channel.
 
 ## 2026-12-30
 
+- **"Holds to the end" was the weakest seat in three reviewed Shorts in a row** (6 to 8.5). The causes: a middle made
+  of drawings and lists, the answer given early, and no tension in the last 16 seconds. Evidence: weak. Practice:
+  plan the middle before the voice is made.
 - **A date everyone covers is a hook, not a story.** Many small videos told the plain news of one anniversary; the
   ones with views told one surprising thing about it. Evidence: weak.
 - **No upload without an approval record for the exact file.** Changed: the uploader refuses any file without one,
