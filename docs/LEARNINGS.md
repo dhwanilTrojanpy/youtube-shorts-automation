@@ -8,6 +8,8 @@ Nothing here names a video, a topic or a channel.
 
 ## 2026-12-30
 
+- **A date everyone covers is a hook, not a story.** Many small videos told the plain news of one anniversary; the
+  ones with views told one surprising thing about it. Evidence: weak.
 - **No upload without an approval record for the exact file.** Changed: the uploader refuses any file without one,
   and a daily check lists unapproved videos.
 
