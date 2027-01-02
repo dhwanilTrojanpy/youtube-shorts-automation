@@ -8,6 +8,8 @@ Nothing here names a video, a topic or a channel.
 
 ## 2027-01-01
 
+- **The look-alike search returns nothing for long queries.** Use two to four words. An empty table is not proof
+  that nobody has told the story. Evidence: medium.
 - **Test a name a listener may mishear inside its phrase, not alone.** The same word failed the listening check
   after "an" and passed after "is an". Evidence: weak.
 
