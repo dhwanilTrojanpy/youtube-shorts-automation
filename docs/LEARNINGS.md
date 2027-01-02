@@ -8,6 +8,8 @@ Nothing here names a video, a topic or a channel.
 
 ## 2027-01-01
 
+- **Well-known trivia scores 7.0 to 7.8 for originality, never more.** What would lift it is a document or a
+  first-hand account that the trivia pages do not have. Evidence: weak (one day, reviewers' scores).
 - **A closing recap is marked down, and so is a plain background line at seconds 5 to 10.** Putting a new odd fact
   there raised the "viewer holds" score from 7.2 to 7.8. Evidence: weak.
 - **Public domain in one country is not public domain everywhere.** A film that is free in the United States can be
